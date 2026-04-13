@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>عراق تكنو - إدارة الكفلاء</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ========== Design System ========== */
+:root {
+  --bg-page: #f8fafc; --bg-surface: #ffffff; --bg-surface-hover: #f1f5f9;
+  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #94a3b8;
+  --border-light: #e2e8f0; --border-normal: #cbd5e1;
+  
+  /* Card Gradients */
+  --grad-green: linear-gradient(135deg, #10b981, #047857);
+  --grad-amber: linear-gradient(135deg, #f59e0b, #b45309);
+  --grad-blue: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+  --grad-purple: linear-gradient(135deg, #8b5cf6, #5b21b6);
+  --grad-pink: linear-gradient(135deg, #ec4899, #9d174d);
+  --grad-red: linear-gradient(135deg, #ef4444, #b91c1c);
+  --grad-cyan: linear-gradient(135deg, #06b6d4, #0891b2);
+  --grad-shield: linear-gradient(135deg, #6366f1, #4f46e5);
+  
+  --shadow-card: 0 10px 25px rgba(0,0,0,0.12);
+  --shadow-hover: 0 18px 40px rgba(0,0,0,0.18);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.06);
+  --radius-sm: 10px; --radius-md: 16px; --radius-lg: 20px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg-page: #0b1120; --bg-surface: #111827; --bg-surface-hover: #1f2937;
+  --text-primary: #f8fafc; --text-secondary: #94a3b8; --text-muted: #64748b;
+  --border-light: #1e293b; --border-normal: #334155;
+  --shadow-card: 0 10px 25px rgba(0,0,0,0.4);
+  --shadow-hover: 0 18px 40px rgba(0,0,0,0.55);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* ========== Base ========== */
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Cairo',sans-serif; background:var(--bg-page); color:var(--text-primary);
+  line-height:1.5; min-height:100vh; padding-bottom:80px; transition:var(--transition);
+}
+
+/* ========== Header ========== */
+.header {
+  position:sticky; top:0; z-index:100; background:var(--bg-surface);
+  border-bottom:1px solid var(--border-light); padding:14px 18px;
+  display:flex; align-items:center; justify-content:space-between; box-shadow:var(--shadow-sm);
+}
+.header-right { display:flex; align-items:center; gap:10px; }
+.menu-btn, .back-btn {
+  background:transparent; border:1px solid var(--border-normal); border-radius:var(--radius-sm);
+  padding:8px 10px; font-size:1.2rem; cursor:pointer; color:var(--text-primary); transition:var(--transition);
+}
+.menu-btn:hover, .back-btn:hover { background:var(--bg-surface-hover); border-color:#3b82f6; color:#2563eb; }
+.header-title { font-size:1.1rem; font-weight:700; }
+.header-left { display:flex; align-items:center; gap:6px; }
+.header-btn {
+  background:transparent; border:1px solid var(--border-normal); border-radius:var(--radius-sm);
+  padding:8px 10px; font-size:1.1rem; cursor:pointer; color:var(--text-primary); transition:var(--transition);
+}
+.header-btn:hover { background:var(--bg-surface-hover); }
+.user-avatar {
+  width:34px; height:34px; border-radius:50%;
+  background:linear-gradient(135deg, #3b82f6, #1d4ed8);
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:0.85rem; font-weight:600;
+  border:2px solid var(--bg-surface); box-shadow:var(--shadow-sm);
+}
+
+/* ========== Sidebar ========== */
+.sidebar-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.35); backdrop-filter:blur(3px);
+  z-index:200; display:none; opacity:0; transition:opacity 0.25s;
+}
+.sidebar-overlay.show { display:block; opacity:1; }
+.sidebar {
+  position:fixed; top:0; right:-290px; width:280px; height:100vh;
+  background:var(--bg-surface); border-left:1px solid var(--border-light);
+  z-index:300; transition:right 0.3s ease; overflow-y:auto;
+  display:flex; flex-direction:column; box-shadow:0 0 30px rgba(0,0,0,0.2);
+}
+[dir="ltr"] .sidebar { right:auto; left:-290px; border-left:none; border-right:1px solid var(--border-light); }
+[dir="ltr"] .sidebar.open { left:0; }
+.sidebar.open { right:0; }
+.sidebar-header { padding:18px 16px; border-bottom:1px solid var(--border-light); display:flex; align-items:center; justify-content:space-between; }
+.sidebar-brand { font-size:1.1rem; font-weight:700; color:#2563eb; }
+.sidebar-close { background:transparent; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted); padding:4px; border-radius:8px; transition:var(--transition); }
+.sidebar-close:hover { background:var(--bg-surface-hover); color:var(--text-primary); }
+.sidebar-nav { padding:10px 0; flex:1; }
+.sidebar-item {
+  display:flex; align-items:center; gap:10px; padding:11px 16px; margin:3px 10px;
+  border-radius:var(--radius-md); text-decoration:none; color:var(--text-secondary);
+  font-size:0.9rem; font-weight:500; transition:var(--transition); border:1px solid transparent;
+}
+.sidebar-item:hover { background:#eff6ff; color:#2563eb; }
+[data-theme="dark"] .sidebar-item:hover { background:rgba(59,130,246,0.15); }
+.sidebar-item.active { background:#2563eb; color:#fff; border-color:#2563eb; }
+.sidebar-item .icon { font-size:1.1rem; width:22px; text-align:center; }
+.sidebar-divider { height:1px; background:var(--border-light); margin:10px 14px; }
+.sidebar-footer { padding:12px 14px 18px; border-top:1px solid var(--border-light); margin-top:auto; }
+.sidebar-logout {
+  display:flex; align-items:center; gap:10px; padding:11px 16px; border-radius:var(--radius-md);
+  text-decoration:none; color:#ef4444; font-size:0.9rem; font-weight:500; transition:var(--transition);
+}
+.sidebar-logout:hover { background:#fef2f2; }
+
+/* ========== Content ========== */
+.content { padding:18px; max-width:1200px; margin:0 auto; }
+
+/* Search Box - Modern Style */
+.search-box { position:relative; margin-bottom:20px; }
+.search-box input {
+  width:100%; padding:14px 16px 14px 46px; border:1px solid var(--border-normal);
+  border-radius:var(--radius-md); font-family:'Cairo',sans-serif; font-size:0.9rem;
+  background:var(--bg-surface); color:var(--text-primary); outline:none;
+  transition:var(--transition); box-shadow:var(--shadow-sm);
+}
+.search-box input:focus {
+  border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,0.15);
+}
+.search-box .search-icon {
+  position:absolute; left:16px; top:50%; transform:translateY(-50%);
+  font-size:1.1rem; color:var(--text-muted); pointer-events:none;
+}
+
+/* ========== GUARANTOR CARDS - Modern Gradient Style ========== */
+.guarantor-card {
+  position:relative; overflow:hidden;
+  background:var(--bg-surface); border:1px solid var(--border-light);
+  border-radius:var(--radius-lg); padding:18px; margin-bottom:14px;
+  box-shadow:var(--shadow-card); transition:var(--transition);
+  border-left:4px solid var(--grad-shield);
+}
+.guarantor-card:hover {
+  transform:translateY(-4px); box-shadow:var(--shadow-hover);
+}
+.guarantor-card:active { transform:scale(0.99); }
+.guarantor-card.inactive { border-left-color:#ef4444; opacity:0.92; }
+.guarantor-card.inactive:hover { opacity:1; }
+
+.cust-header { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.cust-avatar {
+  width:48px; height:48px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.2rem; font-weight:700; color:#fff; flex-shrink:0;
+  box-shadow:0 4px 14px rgba(0,0,0,0.2);
+}
+.cust-info { flex:1; min-width:0; }
+.cust-name { font-size:1.05rem; font-weight:700; color:var(--text-primary); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cust-phone { font-size:0.82rem; color:var(--text-secondary); display:flex; align-items:center; gap:4px; }
+.status-badge {
+  font-size:0.72rem; font-weight:600; padding:4px 12px; border-radius:20px;
+  display:inline-flex; align-items:center; gap:4px;
+}
+.status-badge.active { background:#ecfdf5; color:#059669; border:1px solid rgba(16,185,129,0.3); }
+.status-badge.inactive { background:#fef2f2; color:#dc2626; border:1px solid rgba(220,38,38,0.3); }
+
+.cust-stats {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+  margin-bottom:14px; padding:12px; background:var(--bg-surface-hover);
+  border-radius:var(--radius-md); border:1px solid var(--border-light);
+}
+.cust-stat { text-align:center; padding:6px 4px; }
+.cust-stat .label { font-size:0.72rem; color:var(--text-muted); font-weight:500; }
+.cust-stat .value { font-size:0.92rem; font-weight:700; color:var(--text-primary); margin-top:3px; }
+.cust-stat .value.red { color:#dc2626; }
+.cust-stat .value.green { color:#10b981; }
+
+.cust-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.cust-actions button {
+  flex:1; min-width:70px; padding:10px 12px; border:1px solid var(--border-normal);
+  border-radius:var(--radius-sm); background:var(--bg-surface);
+  color:var(--text-primary); font-family:'Cairo',sans-serif;
+  font-size:0.78rem; font-weight:600; cursor:pointer;
+  transition:var(--transition); display:flex; align-items:center; justify-content:center; gap:4px;
+  white-space:nowrap;
+}
+.cust-actions button:hover {
+  border-color:#3b82f6; color:#2563eb; background:#eff6ff;
+}
+.cust-actions .btn-view { background:var(--grad-shield); color:#fff; border:none; box-shadow:0 4px 12px rgba(99,102,241,0.3); }
+.cust-actions .btn-view:hover { filter:brightness(1.05); box-shadow:0 6px 18px rgba(99,102,241,0.45); }
+.cust-actions .btn-edit { background:var(--grad-amber); color:#fff; border:none; box-shadow:0 4px 12px rgba(245,158,11,0.3); }
+.cust-actions .btn-edit:hover { filter:brightness(1.05); box-shadow:0 6px 18px rgba(245,158,11,0.45); }
+.cust-actions .btn-toggle { background:var(--grad-green); color:#fff; border:none; box-shadow:0 4px 12px rgba(16,185,129,0.3); }
+.cust-actions .btn-toggle:hover { filter:brightness(1.05); box-shadow:0 6px 18px rgba(16,185,129,0.45); }
+.cust-actions .btn-delete { background:#fef2f2; color:#dc2626; border-color:#fecaca; }
+.cust-actions .btn-delete:hover { background:#fee2e2; border-color:#ef4444; }
+
+/* ========== FAB Button ========== */
+.fab {
+  position:fixed; bottom:90px; left:20px; width:56px; height:56px;
+  border-radius:50%; background:var(--grad-shield); color:#fff;
+  border:none; font-size:1.8rem; cursor:pointer;
+  box-shadow:0 8px 25px rgba(99,102,241,0.4); z-index:90;
+  transition:var(--transition); display:flex; align-items:center; justify-content:center;
+}
+.fab:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 12px 35px rgba(99,102,241,0.55); }
+.fab:active { transform:scale(0.95); }
+
+/* ========== MODAL - Modern Style ========== */
+.modal {
+  position:fixed; inset:0; background:rgba(0,0,0,0.45);
+  backdrop-filter:blur(4px); z-index:1000; display:none;
+  align-items:center; justify-content:center; padding:20px;
+}
+.modal.show { display:flex; animation:fadeIn 0.2s ease; }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+.modal-content {
+  background:var(--bg-surface); border-radius:var(--radius-lg);
+  width:100%; max-width:480px; max-height:92vh; overflow-y:auto;
+  box-shadow:0 20px 50px rgba(0,0,0,0.3); animation:scaleIn 0.25s ease;
+}
+@keyframes scaleIn { from{transform:scale(0.95);opacity:0;} to{transform:scale(1);opacity:1;} }
+
+.modal-header {
+  padding:18px 20px; border-bottom:1px solid var(--border-light);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.modal-title { font-size:1.1rem; font-weight:700; color:var(--text-primary); }
+.close-modal {
+  background:transparent; border:none; font-size:1.4rem;
+  cursor:pointer; color:var(--text-muted); padding:4px;
+  border-radius:var(--radius-sm); transition:var(--transition);
+}
+.close-modal:hover { background:var(--bg-surface-hover); color:var(--text-primary); }
+
+.modal-body { padding:20px; }
+.form-group { margin-bottom:14px; text-align:right; }
+.form-group label { display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px; color:var(--text-secondary); }
+.form-group input, .form-group select {
+  width:100%; padding:12px 14px; border:1px solid var(--border-normal);
+  border-radius:var(--radius-sm); font-family:'Cairo',sans-serif; font-size:0.9rem;
+  background:var(--bg-surface-hover); color:var(--text-primary); outline:none;
+  transition:var(--transition);
+}
+.form-group input:focus, .form-group select:focus {
+  border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,0.15);
+}
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.radio-group { display:flex; gap:10px; }
+.radio-group input[type="radio"] { display:none; }
+.radio-group label {
+  cursor:pointer; padding:10px 14px; border:1px solid var(--border-normal);
+  border-radius:var(--radius-sm); font-size:0.85rem; font-weight:600;
+  transition:var(--transition); color:var(--text-secondary);
+}
+.radio-group label:hover { border-color:#3b82f6; color:#2563eb; }
+.radio-group input[type="radio"]:checked + label {
+  background:var(--grad-shield); color:#fff; border-color:transparent;
+  box-shadow:0 4px 12px rgba(99,102,241,0.35);
+}
+
+.modal-actions {
+  display:flex; gap:10px; padding:16px 20px 20px;
+  border-top:1px solid var(--border-light);
+}
+.btn-save {
+  flex:1; padding:13px; background:var(--grad-green); color:#fff;
+  border:none; border-radius:var(--radius-md); font-family:'Cairo',sans-serif;
+  font-size:0.9rem; font-weight:700; cursor:pointer;
+  transition:var(--transition); box-shadow:0 6px 18px rgba(16,185,129,0.35);
+}
+.btn-save:hover { filter:brightness(1.05); box-shadow:0 8px 24px rgba(16,185,129,0.5); }
+.btn-cancel {
+  flex:1; padding:13px; background:var(--bg-surface-hover); color:var(--text-primary);
+  border:1px solid var(--border-normal); border-radius:var(--radius-md);
+  font-family:'Cairo',sans-serif; font-size:0.9rem; font-weight:600;
+  cursor:pointer; transition:var(--transition);
+}
+.btn-cancel:hover { background:var(--border-light); }
+
+/* ========== BOTTOM SHEET - Guarantor Profile ========== */
+.sheet-backdrop {
+  position:fixed; inset:0; background:rgba(0,0,0,0.45);
+  backdrop-filter:blur(4px); z-index:1000; display:none;
+}
+.sheet-backdrop.show { display:block; animation:fadeIn 0.2s ease; }
+
+.guarantor-sheet {
+  position:fixed; bottom:0; left:0; right:0;
+  background:var(--bg-surface); border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+  max-height:85vh; overflow-y:auto; z-index:1001;
+  transform:translateY(100%); transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:0 -10px 40px rgba(0,0,0,0.25);
+}
+.guarantor-sheet.show { transform:translateY(0); animation:slideUp 0.3s ease; }
+@keyframes slideUp { from{transform:translateY(100%);} to{transform:translateY(0);} }
+
+.sheet-header {
+  padding:18px 20px; border-bottom:1px solid var(--border-light);
+  display:flex; justify-content:space-between; align-items:center;
+  position:sticky; top:0; background:var(--bg-surface); z-index:2;
+}
+.sheet-title { font-size:1.1rem; font-weight:700; color:var(--text-primary); }
+
+.sheet-body { padding:20px; }
+.sheet-section { margin-bottom:20px; }
+.sheet-section h4 {
+  font-size:0.95rem; font-weight:600; color:var(--text-primary);
+  margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border-light);
+}
+.sheet-info-item {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:12px 0; border-bottom:1px dashed var(--border-light);
+}
+.sheet-info-item:last-child { border-bottom:none; }
+.sheet-info-item .label { font-size:0.85rem; color:var(--text-secondary); }
+.sheet-info-item .value { font-size:0.9rem; font-weight:600; color:var(--text-primary); }
+
+.sheet-customers-list { display:flex; flex-direction:column; gap:8px; }
+.sheet-customer-item {
+  padding:12px 14px; background:var(--bg-surface-hover);
+  border-radius:var(--radius-sm); border:1px solid var(--border-light);
+  display:flex; justify-content:space-between; align-items:center;
+  transition:var(--transition);
+}
+.sheet-customer-item:hover { border-color:#3b82f6; background:#eff6ff; }
+.sheet-customer-item .name { font-size:0.9rem; font-weight:600; }
+.sheet-customer-item .meta { font-size:0.78rem; color:var(--text-muted); margin-top:2px; }
+.sheet-customer-item .amount { font-size:0.9rem; font-weight:700; color:#2563eb; }
+
+.sheet-actions {
+  display:flex; gap:10px; padding-top:16px; border-top:1px solid var(--border-light);
+}
+.sheet-actions button {
+  flex:1; padding:12px; border:none; border-radius:var(--radius-md);
+  font-family:'Cairo',sans-serif; font-size:0.9rem; font-weight:600;
+  cursor:pointer; transition:var(--transition); display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.sheet-actions .btn-primary { background:var(--grad-blue); color:#fff; box-shadow:0 4px 14px rgba(14,165,233,0.35); }
+.sheet-actions .btn-primary:hover { filter:brightness(1.05); box-shadow:0 6px 20px rgba(14,165,233,0.5); }
+.sheet-actions .btn-secondary { background:var(--bg-surface-hover); color:var(--text-primary); border:1px solid var(--border-normal); }
+.sheet-actions .btn-secondary:hover { background:var(--border-light); }
+
+/* ========== GLOWING BOTTOM NAV ========== */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; background:var(--bg-surface);
+  border-top:1px solid var(--border-light); display:flex; z-index:100;
+  padding:10px 0 env(safe-area-inset-bottom, 10px); box-shadow:0 -4px 20px rgba(0,0,0,0.08);
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+  text-decoration:none; color:var(--text-muted); font-size:0.72rem; font-weight:500;
+  padding:8px 4px; transition:var(--transition); position:relative; border-radius:14px; margin:0 2px;
+}
+.nav-item::before {
+  content:''; position:absolute; top:-1px; left:50%; transform:translateX(-50%);
+  width:0; height:3px; background:linear-gradient(90deg, #3b82f6, #8b5cf6);
+  border-radius:0 0 6px 6px;
+  box-shadow:0 2px 10px rgba(59,130,246,0.7), 0 0 16px rgba(139,92,246,0.5);
+  opacity:0; transition:width 0.3s ease, opacity 0.3s ease;
+}
+.nav-item:hover::before, .nav-item.active::before { width:34px; opacity:1; }
+.nav-item:hover, .nav-item.active { color:#2563eb; }
+.nav-icon { font-size:1.3rem; padding:6px; border-radius:12px; transition:var(--transition); }
+.nav-item:hover .nav-icon, .nav-item.active .nav-icon {
+  background:rgba(37,99,235,0.1); box-shadow:0 0 12px rgba(37,99,235,0.4); transform:translateY(-2px);
+}
+[data-theme="dark"] .nav-item:hover .nav-icon,
+[data-theme="dark"] .nav-item.active .nav-icon {
+  background:rgba(59,130,246,0.25);
+  box-shadow:0 0 15px rgba(59,130,246,0.6), 0 0 25px rgba(139,92,246,0.3);
+}
+
+/* ========== Toast ========== */
+.toast {
+  position:fixed; top:85px; left:50%; transform:translateX(-50%) translateY(-100px);
+  background:var(--bg-surface); border:1px solid var(--border-normal); border-right:4px solid #059669;
+  color:var(--text-primary); padding:12px 18px; border-radius:var(--radius-md);
+  font-size:0.9rem; font-weight:500; z-index:999; transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:0 8px 25px rgba(0,0,0,0.15); display:flex; align-items:center; gap:8px;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.error { border-right-color:#dc2626; }
+.toast.warning { border-right-color:#f59e0b; }
+
+/* ========== Responsive ========== */
+@media(min-width:768px) { .content{padding:22px 28px;} }
+@media(max-width:480px) {
+  .cust-stats { grid-template-columns:1fr; }
+  .cust-actions { flex-direction:column; }
+  .cust-actions button { width:100%; }
+  .form-row { grid-template-columns:1fr; }
+  .header-title { font-size:1rem; }
+}
+button:focus-visible, a:focus-visible, input:focus-visible { outline:2px solid #3b82f6; outline-offset:2px; border-radius:4px; }
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast"><span>✓</span><span id="toast-msg">تم تحميل قائمة الكفلاء</span></div>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-right">
+    <button class="menu-btn" onclick="toggleSidebar()" aria-label="القائمة">☰</button>
+    <h1 class="header-title">إدارة الكفلاء</h1>
+  </div>
+  <div class="header-left">
+    <button class="header-btn" onclick="toggleTheme()" id="themeBtn" title="تبديل النمط">🌙</button>
+    <button class="header-btn" aria-label="تحديث" onclick="renderGuarantors()">🔄</button>
+  </div>
+</header>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">🏢 عراق تكنو</div>
+    <button class="sidebar-close" onclick="toggleSidebar()" aria-label="إغلاق">✕</button>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="sidebar-item"><span class="icon">🏠</span>الرئيسية</a>
+    <a href="new-contract.html" class="sidebar-item"><span class="icon">📝</span>عقد جديد</a>
+    <a href="customers.html" class="sidebar-item"><span class="icon">👥</span>العملاء</a>
+    <a href="guarantors.html" class="sidebar-item active"><span class="icon">🛡️</span>الكفلاء</a>
+    <a href="payments.html" class="sidebar-item"><span class="icon">💰</span>الدفعات</a>
+    <a href="collections.html" class="sidebar-item"><span class="icon">🚗</span>التحصيل</a>
+    <a href="overdues.html" class="sidebar-item"><span class="icon">⚠️</span>المتأخرات</a>
+    <a href="inventory.html" class="sidebar-item"><span class="icon">📦</span>المخزون</a>
+    <a href="reports.html" class="sidebar-item"><span class="icon">📊</span>التقارير</a>
+    <div class="sidebar-divider"></div>
+    <a href="users.html" class="sidebar-item"><span class="icon">🔑</span>المستخدمون</a>
+    <a href="settings.html" class="sidebar-item"><span class="icon">⚙️</span>الإعدادات</a>
+    <a href="help.html" class="sidebar-item"><span class="icon">❓</span>الدعم</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="logout.html" class="sidebar-logout"><span class="icon">🚪</span>تسجيل الخروج</a>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="content">
+  
+  <!-- Search Box -->
+  <div class="search-box">
+    <input type="text" placeholder="بحث بالاسم أو الهاتف..." id="searchInput" oninput="filterGuarantors(this.value)" aria-label="بحث">
+    <span class="search-icon">🔍</span>
+  </div>
+
+  <!-- Guarantors List -->
+  <div id="guarantorsList"></div>
+
+</main>
+
+<!-- FAB: Add Guarantor -->
+<button class="fab" onclick="showAddModal()" aria-label="إضافة كفيل جديد">+</button>
+
+<!-- Add/Edit Modal -->
+<div class="modal" id="guarantorModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">إضافة كفيل جديد</div>
+      <button class="close-modal" onclick="closeModal()" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="guarantorForm">
+        <div class="form-group">
+          <label for="fullName">الاسم الكامل *</label>
+          <input type="text" id="fullName" required placeholder="أدخل الاسم الكامل">
+        </div>
+        <div class="form-group">
+          <label for="address">العنوان الكامل *</label>
+          <input type="text" id="address" required placeholder="المنطقة / الشارع">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">رقم الهاتف *</label>
+            <input type="tel" id="phone" required placeholder="07xx xxx xxxx">
+          </div>
+          <div class="form-group">
+            <label for="department">دائرة الكفيل *</label>
+            <input type="text" id="department" required placeholder="اسم الدائرة">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>الوظيفة</label>
+          <div class="radio-group">
+            <input type="radio" id="employee" name="jobType" value="موظف" checked>
+            <label for="employee">👔 موظف</label>
+            <input type="radio" id="worker" name="jobType" value="كاسب">
+            <label for="worker">💼 كاسب</label>
+          </div>
+        </div>
+        <input type="hidden" id="editId">
+      </form>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+      <button class="btn-save" onclick="saveGuarantor()">💾 حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Guarantor Profile Bottom Sheet -->
+<div class="sheet-backdrop" id="sheetBackdrop" onclick="closeSheet()"></div>
+<div class="guarantor-sheet" id="guarantorSheet">
+  <div class="sheet-header">
+    <button class="close-modal" onclick="closeSheet()" aria-label="إغلاق">✕</button>
+    <div class="sheet-title" id="sheetTitle">🛡️ بروفايل الكفيل</div>
+    <div></div>
+  </div>
+  <div class="sheet-body">
+    <div class="sheet-section">
+      <h4>📋 المعلومات الأساسية</h4>
+      <div id="sheetInfo"></div>
+    </div>
+    <div class="sheet-section">
+      <h4>👥 الكفالات المرتبطة</h4>
+      <div class="sheet-customers-list" id="sheetCustomers"></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-primary" onclick="startNewContract()">➕ كفالة جديدة</button>
+      <button class="btn-secondary" onclick="closeSheet()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>الرئيسية</a>
+  <a href="customers.html" class="nav-item"><span class="nav-icon">👥</span>العملاء</a>
+  <a href="new-contract.html" class="nav-item"><span class="nav-icon">➕</span>عقد</a>
+  <a href="payments.html" class="nav-item"><span class="nav-icon">💰</span>الدفعات</a>
+  <a href="guarantors.html" class="nav-item active" aria-current="page"><span class="nav-icon">🛡️</span>الكفلاء</a>
+</nav>
+
+<script>
+let guarantors = JSON.parse(localStorage.getItem('guarantors') || '[]');
+let editingId = null;
+let currentGuarantorId = null;
+
+// ========== Render Guarantors ==========
+function renderGuarantors() {
+  const list = document.getElementById('guarantorsList');
+  if (!guarantors.length) {
+    list.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted)">
+      <div style="font-size:3rem;margin-bottom:12px">🛡️</div>
+      <p>لا يوجد كفلاء مسجلين</p>
+      <button class="btn-primary" onclick="showAddModal()" style="margin-top:16px;width:auto;padding:10px 24px">➕ إضافة أول كفيل</button>
+    </div>`;
+    return;
+  }
+  
+  list.innerHTML = guarantors.map(g => {
+    const contractCount = contractsForGuarantor(g.id).length;
+    const avatarColor = g.active 
+      ? 'linear-gradient(135deg,#10b981,#059669)' 
+      : 'linear-gradient(135deg,#ef4444,#dc2626)';
+    
+    return `
+    <div class="guarantor-card ${g.active ? '' : 'inactive'}" data-id="${g.id}">
+      <div class="cust-header">
+        <div class="cust-avatar" style="background:${avatarColor}">${g.fullName.charAt(0)}</div>
+        <div class="cust-info">
+          <div class="cust-name">${g.fullName}</div>
+          <div class="cust-phone">📞 ${g.phone}</div>
+        </div>
+        <span class="status-badge ${g.active ? 'active' : 'inactive'}">
+          ${g.active ? '✓' : '⊘'} ${g.active ? 'نشط' : 'معطل'}
+        </span>
+      </div>
+      <div class="cust-stats">
+        <div class="cust-stat"><div class="label">الدائرة</div><div class="value">${g.department || '-'}</div></div>
+        <div class="cust-stat"><div class="label">الوظيفة</div><div class="value">${g.jobType || '-'}</div></div>
+        <div class="cust-stat"><div class="label">الكفالات</div><div class="value ${contractCount ? 'green' : ''}">${contractCount}</div></div>
+      </div>
+      <div class="cust-actions">
+        <button class="btn-view" onclick="showGuarantorDetails('${g.id}');event.stopPropagation()">👁️ عرض</button>
+        <button class="btn-edit" onclick="editGuarantor('${g.id}');event.stopPropagation()">✏️ تعديل</button>
+        <button class="btn-toggle" onclick="toggleGuarantor('${g.id}');event.stopPropagation()">${g.active ? '⚡ تعطيل' : '✅ تنشيط'}</button>
+        <button class="btn-delete" onclick="deleteGuarantor('${g.id}');event.stopPropagation()">🗑 حذف</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ========== Helper: Get Contracts for Guarantor ==========
+function contractsForGuarantor(guarantorId) {
+  const contracts = JSON.parse(localStorage.getItem('contracts') || '[]');
+  return contracts.filter(c => c.guarantorId === guarantorId);
+}
+
+// ========== Show Guarantor Details (Bottom Sheet) ==========
+function showGuarantorDetails(id) {
+  currentGuarantorId = id;
+  const g = guarantors.find(x => x.id === id);
+  if (!g) return;
+  
+  // Fill basic info
+  document.getElementById('sheetTitle').textContent = `🛡️ ${g.fullName}`;
+  document.getElementById('sheetInfo').innerHTML = `
+    <div class="sheet-info-item"><span class="label">📞 الهاتف</span><span class="value">${g.phone}</span></div>
+    <div class="sheet-info-item"><span class="label">📍 العنوان</span><span class="value">${g.address || '-'}</span></div>
+    <div class="sheet-info-item"><span class="label">🏢 الدائرة</span><span class="value">${g.department || '-'}</span></div>
+    <div class="sheet-info-item"><span class="label">💼 الوظيفة</span><span class="value">${g.jobType || '-'}</span></div>
+    <div class="sheet-info-item"><span class="label">📊 الحالة</span><span class="value" style="color:${g.active ? '#10b981' : '#ef4444'}">${g.active ? '✅ نشط' : '⊘ معطل'}</span></div>
+  `;
+  
+  // Fill contracts list
+  const contracts = contractsForGuarantor(id);
+  const customersEl = document.getElementById('sheetCustomers');
+  
+  if (!contracts.length) {
+    customersEl.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px">لا توجد كفالات مرتبطة</p>';
+  } else {
+    customersEl.innerHTML = contracts.map(c => `
+      <div class="sheet-customer-item">
+        <div>
+          <div class="name">👤 ${c.customer || 'عميل'}</div>
+          <div class="meta">📦 ${c.product || 'منتج'} • 📅 ${c.term || '-'} أشهر</div>
+        </div>
+        <div class="amount">${(c.salePrice || '0').toLocaleString('ar-IQ')} د.ع</div>
+      </div>
+    `).join('');
+  }
+  
+  // Show sheet
+  document.getElementById('sheetBackdrop').classList.add('show');
+  document.getElementById('guarantorSheet').classList.add('show');
+}
+
+function closeSheet() {
+  document.getElementById('sheetBackdrop').classList.remove('show');
+  document.getElementById('guarantorSheet').classList.remove('show');
+  currentGuarantorId = null;
+}
+
+function startNewContract() {
+  if (currentGuarantorId) {
+    const g = guarantors.find(x => x.id === currentGuarantorId);
+    if (g && g.active) {
+      // Pass guarantor info to new contract page
+      sessionStorage.setItem('selectedGuarantor', JSON.stringify(g));
+      window.location.href = 'new-contract.html';
+    } else {
+      showToast('⚠️ يجب تنشيط الكفيل أولاً لإضافة كفالة جديدة', 'warning');
+    }
+  }
+  closeSheet();
+}
+
+// ========== Modal Functions ==========
+function showAddModal() {
+  document.getElementById('modalTitle').textContent = '➕ إضافة كفيل جديد';
+  document.getElementById('guarantorForm').reset();
+  document.querySelector('input[name="jobType"][value="موظف"]').checked = true;
+  editingId = null;
+  document.getElementById('guarantorModal').classList.add('show');
+  document.getElementById('fullName').focus();
+}
+
+function editGuarantor(id) {
+  const g = guarantors.find(x => x.id === id);
+  if (!g) return;
+  
+  document.getElementById('modalTitle').textContent = '✏️ تعديل الكفيل';
+  document.getElementById('fullName').value = g.fullName || '';
+  document.getElementById('address').value = g.address || '';
+  document.getElementById('phone').value = g.phone || '';
+  document.getElementById('department').value = g.department || '';
+  document.querySelector(`input[name="jobType"][value="${g.jobType || 'موظف'}"]`).checked = true;
+  document.getElementById('editId').value = id;
+  editingId = id;
+  
+  document.getElementById('guarantorModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('guarantorModal').classList.remove('show');
+}
+
+// ========== Save Guarantor ==========
+function saveGuarantor() {
+  const formData = {
+    fullName: document.getElementById('fullName').value.trim(),
+    address: document.getElementById('address').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    department: document.getElementById('department').value.trim(),
+    jobType: document.querySelector('input[name="jobType"]:checked')?.value || 'موظف',
+    active: true
+  };
+  
+  if (!formData.fullName || !formData.phone) {
+    showToast('❌ يجب إدخال الاسم ورقم الهاتف', 'error');
+    return;
+  }
+  
+  if (editingId) {
+    const idx = guarantors.findIndex(g => g.id === editingId);
+    if (idx !== -1) {
+      formData.id = editingId;
+      formData.active = guarantors[idx].active; // Preserve active status
+      guarantors[idx] = formData;
+      showToast('✅ تم تعديل بيانات الكفيل');
+    }
+  } else {
+    // Check for duplicate phone
+    if (guarantors.some(g => g.phone === formData.phone)) {
+      showToast('❌ كفيل موجود بنفس رقم الهاتف', 'error');
+      return;
+    }
+    formData.id = Date.now().toString();
+    guarantors.unshift(formData);
+    showToast('✅ تم إضافة الكفيل بنجاح');
+  }
+  
+  localStorage.setItem('guarantors', JSON.stringify(guarantors));
+  renderGuarantors();
+  closeModal();
+}
+
+// ========== Toggle Active/Inactive ==========
+function toggleGuarantor(id) {
+  const g = guarantors.find(x => x.id === id);
+  if (g) {
+    g.active = !g.active;
+    localStorage.setItem('guarantors', JSON.stringify(guarantors));
+    renderGuarantors();
+    showToast(g.active ? '✅ تم تنشيط الكفيل' : '⚠️ تم تعطيل الكفيل', g.active ? 'success' : 'warning');
+  }
+}
+
+// ========== Delete Guarantor ==========
+function deleteGuarantor(id) {
+  const relatedContracts = contractsForGuarantor(id);
+  if (relatedContracts.length > 0) {
+    showToast(`❌ لا يمكن الحذف - الكفيل مرتبط بـ ${relatedContracts.length} كفالة`, 'error');
+    return;
+  }
+  if (confirm('⚠️ هل أنت متأكد من حذف هذا الكفيل نهائيًا؟')) {
+    guarantors = guarantors.filter(g => g.id !== id);
+    localStorage.setItem('guarantors', JSON.stringify(guarantors));
+    renderGuarantors();
+    showToast('🗑 تم حذف الكفيل');
+  }
+}
+
+// ========== Filter/Search ==========
+function filterGuarantors(query) {
+  const cards = document.querySelectorAll('#guarantorsList .guarantor-card');
+  const q = query.toLowerCase().trim();
+  cards.forEach(card => {
+    const name = card.querySelector('.cust-name')?.textContent || '';
+    const phone = card.querySelector('.cust-phone')?.textContent || '';
+    card.style.display = (name.toLowerCase().includes(q) || phone.toLowerCase().includes(q)) ? 'block' : 'none';
+  });
+}
+
+// ========== UI Functions ==========
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+  document.body.style.overflow = sb.classList.contains('open') ? 'hidden' : '';
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const current = html.getAttribute('data-theme');
+  const next = current === 'light' ? 'dark' : 'light';
+  html.setAttribute('data-theme', next);
+  btn.textContent = next === 'light' ? '🌙' : '☀️';
+  localStorage.setItem('theme', next);
+  showToast(next === 'light' ? 'تم تفعيل النمط النهاري' : 'تم تفعيل النمط الليلي');
+}
+
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.className = `toast ${type}`;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ========== Initialize ==========
+(function init() {
+  // Load saved theme
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').textContent = saved === 'light' ? '🌙' : '☀️';
+  
+  // Load mock data if empty
+  if (!guarantors.length) {
+    guarantors = [
+      {id:'1', fullName:'محمد العبيدي', phone:'0750 111 2233', address:'الكاظمية', department:'وزارة الداخلية', jobType:'موظف', active:true},
+      {id:'2', fullName:'فاطمة السعدي', phone:'0770 444 5566', address:'المنصور', department:'وزارة التربية', jobType:'موظف', active:true},
+      {id:'3', fullName:'علي حسن', phone:'0780 777 8899', address:'الاعظمية', department:'تجارة حرة', jobType:'كاسب', active:false}
+    ];
+    localStorage.setItem('guarantors', JSON.stringify(guarantors));
+  }
+  
+  // Render
+  renderGuarantors();
+  
+  // Welcome toast
+  setTimeout(() => showToast('🛡️ جاهز لإدارة الكفلاء'), 500);
+  
+  // Close on Escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeModal();
+      closeSheet();
+      if (document.getElementById('sidebar').classList.contains('open')) toggleSidebar();
+    }
+  });
+  
+  // Close modals on backdrop click
+  document.getElementById('guarantorModal').addEventListener('click', e => {
+    if (e.target.id === 'guarantorModal') closeModal();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>عراق تكنو - تسجيل الخروج</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ========== Design System ========== */
+:root {
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --border-light: #e2e8f0;
+  --border-normal: #cbd5e1;
+  
+  /* Brand Gradients */
+  --grad-primary: linear-gradient(135deg, #3b82f6, #60a5fa);
+  --grad-success: linear-gradient(135deg, #10b981, #34d399);
+  --grad-warning: linear-gradient(135deg, #f59e0b, #fbbf24);
+  --grad-danger: linear-gradient(135deg, #ef4444, #f87171);
+  --grad-brand: linear-gradient(135deg, #6366f1, #8b5cf6, #3b82f6);
+  
+  /* Shadows & Radius */
+  --shadow-card: 0 20px 50px rgba(0,0,0,0.15);
+  --shadow-hover: 0 25px 60px rgba(0,0,0,0.2);
+  --shadow-glow: 0 0 30px rgba(239,68,68,0.4);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg-page: #0b1120;
+  --bg-surface: #111827;
+  --bg-surface-hover: #1f2937;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border-light: #1e293b;
+  --border-normal: #334155;
+  --shadow-card: 0 20px 50px rgba(0,0,0,0.4);
+  --shadow-hover: 0 25px 60px rgba(0,0,0,0.55);
+  --shadow-glow: 0 0 30px rgba(239,68,68,0.5);
+}
+
+/* ========== Base ========== */
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Cairo',sans-serif;
+  background:var(--bg-page);
+  color:var(--text-primary);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  transition:var(--transition);
+  position:relative;
+  overflow-x:hidden;
+}
+
+/* Animated Background */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 20% 80%, rgba(239,68,68,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(248,113,113,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(139,92,246,0.04) 0%, transparent 60%);
+  pointer-events:none;
+  z-index:-1;
+  animation:pulse 10s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.7;} }
+
+/* Floating Particles */
+.particle {
+  position:fixed;
+  width:4px; height:4px;
+  border-radius:50%;
+  background:rgba(239,68,68,0.3);
+  animation:float 6s ease-in-out infinite;
+  pointer-events:none;
+  z-index:-1;
+}
+.particle:nth-child(1){top:20%;left:10%;animation-delay:0s;}
+.particle:nth-child(2){top:60%;left:85%;animation-delay:1s;}
+.particle:nth-child(3){top:80%;left:25%;animation-delay:2s;}
+.particle:nth-child(4){top:15%;left:70%;animation-delay:3s;}
+.particle:nth-child(5){top:45%;left:5%;animation-delay:4s;}
+@keyframes float {
+  0%,100%{transform:translateY(0) scale(1);opacity:0.3;}
+  50%{transform:translateY(-20px) scale(1.2);opacity:0.6;}
+}
+
+/* ========== Logout Card - Modern Gradient Style ========== */
+.logout-card {
+  position:relative;
+  background:var(--bg-surface);
+  border-radius:var(--radius-xl);
+  padding:40px 32px;
+  width:100%;
+  max-width:400px;
+  box-shadow:var(--shadow-card);
+  transition:var(--transition);
+  border:1px solid var(--border-light);
+  overflow:hidden;
+  text-align:center;
+}
+.logout-card::before {
+  content:'';
+  position:absolute;
+  top:-50%; left:-50%;
+  width:200%; height:200%;
+  background:radial-gradient(circle, rgba(239,68,68,0.08) 0%, transparent 60%);
+  opacity:0; transition:opacity 0.4s ease;
+  pointer-events:none;
+}
+.logout-card:hover {
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-hover), var(--shadow-glow);
+}
+.logout-card:hover::before { opacity:1; }
+
+/* Theme Toggle */
+.theme-toggle {
+  position:absolute;
+  top:16px; left:16px;
+  background:var(--bg-surface-hover);
+  border:1px solid var(--border-normal);
+  border-radius:var(--radius-sm);
+  padding:8px 12px;
+  font-size:1.1rem;
+  cursor:pointer;
+  color:var(--text-primary);
+  transition:var(--transition);
+  display:flex; align-items:center; justify-content:center;
+  z-index:10;
+}
+.theme-toggle:hover {
+  background:#fef2f2; border-color:#ef4444; color:#dc2626;
+  box-shadow:0 4px 12px rgba(239,68,68,0.2);
+}
+
+/* Logout Icon */
+.logout-icon-wrapper {
+  position:relative;
+  width:100px; height:100px;
+  margin:0 auto 24px;
+}
+.logout-icon {
+  position:relative;
+  width:100%; height:100%;
+  background:var(--grad-danger);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:2.5rem;
+  color:#fff;
+  box-shadow:0 12px 35px rgba(239,68,68,0.4);
+  transition:var(--transition);
+  animation:bounce 2s ease-in-out infinite;
+}
+@keyframes bounce {
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-8px);}
+}
+.logout-icon::after {
+  content:'';
+  position:absolute;
+  inset:-5px;
+  border-radius:50%;
+  background:var(--grad-danger);
+  filter:blur(20px);
+  opacity:0.5;
+  z-index:-1;
+  animation:pulse 3s ease-in-out infinite;
+}
+
+/* Headings */
+.logout-card h2 {
+  font-size:1.4rem; font-weight:800;
+  margin-bottom:8px;
+  color:var(--text-primary);
+}
+.logout-card p {
+  font-size:0.95rem; color:var(--text-secondary);
+  margin-bottom:28px;
+  line-height:1.6;
+}
+
+/* ========== Buttons ========== */
+.btn-group { display:flex; flex-direction:column; gap:12px; }
+
+.btn-logout {
+  width:100%;
+  padding:15px;
+  background:var(--grad-danger);
+  color:#fff;
+  border:none;
+  border-radius:var(--radius-md);
+  font-family:'Cairo',sans-serif;
+  font-size:1rem; font-weight:700;
+  cursor:pointer;
+  transition:var(--transition);
+  box-shadow:0 8px 25px rgba(239,68,68,0.4);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-logout:hover {
+  transform:translateY(-2px);
+  box-shadow:0 12px 35px rgba(239,68,68,0.6);
+  filter:brightness(1.05);
+}
+.btn-logout:active { transform:translateY(0) scale(0.98); }
+
+.btn-logout-all {
+  width:100%;
+  padding:14px;
+  background:var(--bg-surface-hover);
+  color:var(--text-primary);
+  border:1px solid var(--border-normal);
+  border-radius:var(--radius-md);
+  font-family:'Cairo',sans-serif;
+  font-size:0.95rem; font-weight:600;
+  cursor:pointer;
+  transition:var(--transition);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-logout-all:hover {
+  background:#fef2f2; border-color:#fecaca; color:#dc2626;
+  box-shadow:0 4px 15px rgba(239,68,68,0.15);
+}
+
+.btn-cancel {
+  width:100%;
+  padding:14px;
+  background:transparent;
+  color:var(--text-muted);
+  border:none;
+  border-radius:var(--radius-md);
+  font-family:'Cairo',sans-serif;
+  font-size:0.95rem; font-weight:600;
+  cursor:pointer;
+  transition:var(--transition);
+}
+.btn-cancel:hover {
+  color:var(--text-secondary);
+  background:var(--bg-surface-hover);
+}
+
+/* ========== Toast Notification ========== */
+.toast {
+  position:fixed;
+  top:24px; left:50%;
+  transform:translateX(-50%) translateY(-100px);
+  background:var(--bg-surface);
+  border:1px solid var(--border-normal);
+  border-right:4px solid #ef4444;
+  color:var(--text-primary);
+  padding:12px 20px;
+  border-radius:var(--radius-md);
+  font-size:0.9rem; font-weight:500;
+  z-index:999;
+  transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:0 8px 25px rgba(0,0,0,0.15);
+  display:flex; align-items:center; gap:10px;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.success { border-right-color:#10b981; }
+
+/* ========== Responsive ========== */
+@media(max-width:480px) {
+  .logout-card { padding:32px 24px; border-radius:var(--radius-lg); }
+  .logout-icon-wrapper { width:85px; height:85px; }
+  .logout-icon { font-size:2.2rem; }
+  .logout-card h2 { font-size:1.25rem; }
+}
+
+/* ========== Accessibility ========== */
+button:focus-visible {
+  outline:2px solid #3b82f6; outline-offset:2px; border-radius:4px;
+}
+
+/* ========== Loading Overlay ========== */
+.loading-overlay {
+  position:fixed; inset:0;
+  background:rgba(255,255,255,0.9);
+  display:flex; align-items:center; justify-content:center;
+  z-index:1000; opacity:0; pointer-events:none;
+  transition:opacity 0.3s ease;
+}
+[data-theme="dark"] .loading-overlay { background:rgba(17,24,39,0.9); }
+.loading-overlay.show { opacity:1; pointer-events:all; }
+.loading-overlay .spinner {
+  width:40px; height:40px;
+  border:3px solid var(--border-normal);
+  border-top-color:#ef4444;
+  border-radius:50%;
+  animation:spin 0.8s linear infinite;
+}
+@keyframes spin { to{transform:rotate(360deg);} }
+</style>
+</head>
+<body>
+
+<!-- Floating Particles -->
+<div class="particle"></div><div class="particle"></div>
+<div class="particle"></div><div class="particle"></div>
+<div class="particle"></div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+  <span id="toast-icon">👋</span>
+  <span id="toast-msg">جاري تسجيل الخروج...</span>
+</div>
+
+<!-- Logout Card -->
+<div class="logout-card">
+  
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="تبديل النمط" title="تبديل النمط">🌙</button>
+  
+  <!-- Logout Icon -->
+  <div class="logout-icon-wrapper">
+    <div class="logout-icon">🚪</div>
+  </div>
+  
+  <!-- Headings -->
+  <h2>تسجيل الخروج</h2>
+  <p>هل أنت متأكد من رغبتك في تسجيل الخروج من نظام عراق تكنو؟</p>
+
+  <!-- Action Buttons -->
+  <div class="btn-group">
+    <button class="btn-logout" onclick="confirmLogout('single')" id="logoutBtn">
+      <span>🚪</span>
+      <span>تسجيل الخروج</span>
+    </button>
+    
+    <button class="btn-logout-all" onclick="confirmLogout('all')" id="logoutAllBtn">
+      <span>🌐</span>
+      <span>تسجيل الخروج من كل الأجهزة</span>
+    </button>
+    
+    <button class="btn-cancel" onclick="goBack()">
+      <span>←</span>
+      <span>إلغاء والعودة</span>
+    </button>
+  </div>
+
+</div>
+
+<script>
+// ========== Theme Toggle ==========
+function toggleTheme() {
+  const html = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const current = html.getAttribute('data-theme');
+  const next = current === 'light' ? 'dark' : 'light';
+  
+  html.setAttribute('data-theme', next);
+  btn.textContent = next === 'light' ? '🌙' : '☀️';
+  localStorage.setItem('theme', next);
+  showToast(next === 'light' ? '🌞 النمط النهاري' : '🌙 النمط الليلي', 'success');
+}
+
+// ========== Toast Notification ==========
+function showToast(msg, type = 'error') {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = type === 'success' ? '✓' : '👋';
+  toast.className = `toast ${type}`;
+  toast.classList.add('show');
+  
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ========== Loading State ==========
+function setLoading(loading) {
+  const overlay = document.getElementById('loadingOverlay');
+  if (loading) {
+    overlay.classList.add('show');
+  } else {
+    overlay.classList.remove('show');
+  }
+}
+
+// ========== Go Back ==========
+function goBack() {
+  // Try history.back(), fallback to dashboard
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.location.href = 'dashboard.html';
+  }
+}
+
+// ========== Confirm & Execute Logout ==========
+function confirmLogout(type) {
+  const isAll = type === 'all';
+  const message = isAll 
+    ? '⚠️ سيتم تسجيل خروجك من جميع الأجهزة المتصلة. هل أنت متأكد؟'
+    : 'هل تريد المتابعة في تسجيل الخروج؟';
+  
+  // Simple confirmation (replace with custom modal if needed)
+  if (!confirm(message)) return;
+  
+  // Show loading
+  setLoading(true);
+  
+  // Simulate logout process
+  setTimeout(() => {
+    if (isAll) {
+      // Clear all storage for "logout from all devices" simulation
+      localStorage.clear();
+      sessionStorage.clear();
+      showToast('👋 تم تسجيل الخروج من جميع الأجهزة', 'success');
+    } else {
+      // Standard logout
+      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('userPhone');
+      localStorage.removeItem('userRole');
+      showToast('👋 تم تسجيل الخروج بنجاح', 'success');
+    }
+    
+    // Redirect to login after delay
+    setTimeout(() => {
+      setLoading(false);
+      window.location.href = 'login.html';
+    }, 1000);
+    
+  }, 1200);
+}
+
+// ========== Keyboard Support ==========
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    goBack();
+  }
+  if (e.key === 'Enter') {
+    // Default to single logout if focused on card
+    if (document.activeElement === document.body) {
+      confirmLogout('single');
+    }
+  }
+});
+
+// ========== Initialize ==========
+(function init() {
+  // Load saved theme
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').textContent = saved === 'light' ? '🌙' : '☀️';
+  
+  // Check if user is actually logged in
+  if (localStorage.getItem('isLoggedIn') !== 'true') {
+    showToast('🔄 لم تكن مسجلاً للدخول', 'success');
+    setTimeout(() => window.location.href = 'login.html', 1500);
+  }
+  
+  // Welcome/confirm toast
+  setTimeout(() => {
+    showToast('👋 نأسف لرحيلك! هل أنت متأكد؟', 'error');
+  }, 600);
+  
+  // Focus management for accessibility
+  document.querySelector('.btn-logout')?.focus();
+})();
+</script>
+</body>
+</html>

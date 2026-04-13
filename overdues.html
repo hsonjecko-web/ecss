@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>عراق تكنو - إدارة المتأخرات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ========== Design System ========== */
+:root {
+  --bg-page: #f8fafc; --bg-surface: #ffffff; --bg-surface-hover: #f1f5f9;
+  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #94a3b8;
+  --border-light: #e2e8f0; --border-normal: #cbd5e1;
+  
+  /* Severity Gradients */
+  --grad-low: linear-gradient(135deg, #f59e0b, #fbbf24);
+  --grad-mid: linear-gradient(135deg, #f97316, #fb923c);
+  --grad-high: linear-gradient(135deg, #ef4444, #f87171);
+  --grad-critical: linear-gradient(135deg, #dc2626, #b91c1c);
+  
+  /* Action Gradients */
+  --grad-primary: linear-gradient(135deg, #3b82f6, #60a5fa);
+  --grad-success: linear-gradient(135deg, #10b981, #34d399);
+  --grad-brand: linear-gradient(135deg, #6366f1, #8b5cf6, #3b82f6);
+  
+  /* Shadows & Radius */
+  --shadow-card: 0 10px 25px rgba(0,0,0,0.12);
+  --shadow-hover: 0 18px 40px rgba(0,0,0,0.18);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.06);
+  --radius-sm: 10px; --radius-md: 16px; --radius-lg: 20px; --radius-xl: 24px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg-page: #0b1120; --bg-surface: #111827; --bg-surface-hover: #1f2937;
+  --text-primary: #f8fafc; --text-secondary: #94a3b8; --text-muted: #64748b;
+  --border-light: #1e293b; --border-normal: #334155;
+  --shadow-card: 0 10px 25px rgba(0,0,0,0.4);
+  --shadow-hover: 0 18px 40px rgba(0,0,0,0.55);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* ========== Base ========== */
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Cairo',sans-serif; background:var(--bg-page); color:var(--text-primary);
+  line-height:1.5; min-height:100vh; padding-bottom:80px; transition:var(--transition);
+  position:relative; overflow-x:hidden;
+}
+
+/* Animated Background */
+body::before {
+  content:''; position:fixed; inset:0;
+  background:radial-gradient(ellipse at 20% 80%, rgba(239,68,68,0.06) 0%, transparent 50%),
+            radial-gradient(ellipse at 80% 20%, rgba(249,115,22,0.06) 0%, transparent 50%);
+  pointer-events:none; z-index:-1; animation:pulse 10s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.7;} }
+
+/* Floating Alert Particles */
+.particle {
+  position:fixed; width:4px; height:4px; border-radius:50%;
+  background:rgba(239,68,68,0.4); animation:float 6s ease-in-out infinite;
+  pointer-events:none; z-index:-1;
+}
+.particle:nth-child(1){top:20%;left:10%;animation-delay:0s;}
+.particle:nth-child(2){top:60%;left:85%;animation-delay:1s;background:rgba(249,115,22,0.4);}
+.particle:nth-child(3){top:80%;left:25%;animation-delay:2s;}
+.particle:nth-child(4){top:15%;left:70%;animation-delay:3s;background:rgba(245,158,11,0.4);}
+@keyframes float { 0%,100%{transform:translateY(0) scale(1);opacity:0.4;} 50%{transform:translateY(-20px) scale(1.3);opacity:0.7;} }
+
+/* ========== Header ========== */
+.header {
+  position:sticky; top:0; z-index:100; background:var(--bg-surface);
+  border-bottom:1px solid var(--border-light); padding:14px 18px;
+  display:flex; align-items:center; justify-content:space-between; box-shadow:var(--shadow-sm);
+}
+.header-right { display:flex; align-items:center; gap:10px; }
+.menu-btn, .back-btn {
+  background:transparent; border:1px solid var(--border-normal); border-radius:var(--radius-sm);
+  padding:8px 10px; font-size:1.2rem; cursor:pointer; color:var(--text-primary); transition:var(--transition);
+}
+.menu-btn:hover, .back-btn:hover { background:var(--bg-surface-hover); border-color:#ef4444; color:#dc2626; }
+.header-title { font-size:1.1rem; font-weight:700; display:flex; align-items:center; gap:8px; }
+.header-title::before { content:'⚠️'; font-size:1.2rem; }
+.header-left { display:flex; align-items:center; gap:6px; }
+.header-btn {
+  background:transparent; border:1px solid var(--border-normal); border-radius:var(--radius-sm);
+  padding:8px 10px; font-size:1.1rem; cursor:pointer; color:var(--text-primary); transition:var(--transition);
+}
+.header-btn:hover { background:var(--bg-surface-hover); }
+.refresh-btn { animation:spin 2s linear infinite; }
+@keyframes spin { from{transform:rotate(0);} to{transform:rotate(360deg);} }
+
+/* ========== Sidebar ========== */
+.sidebar-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.35); backdrop-filter:blur(3px);
+  z-index:200; display:none; opacity:0; transition:opacity 0.25s;
+}
+.sidebar-overlay.show { display:block; opacity:1; }
+.sidebar {
+  position:fixed; top:0; right:-290px; width:280px; height:100vh;
+  background:var(--bg-surface); border-left:1px solid var(--border-light);
+  z-index:300; transition:right 0.3s ease; overflow-y:auto;
+  display:flex; flex-direction:column; box-shadow:0 0 30px rgba(0,0,0,0.2);
+}
+[dir="ltr"] .sidebar { right:auto; left:-290px; border-left:none; border-right:1px solid var(--border-light); }
+[dir="ltr"] .sidebar.open { left:0; }
+.sidebar.open { right:0; }
+.sidebar-header { padding:18px 16px; border-bottom:1px solid var(--border-light); display:flex; align-items:center; justify-content:space-between; }
+.sidebar-brand { font-size:1.1rem; font-weight:700; color:#2563eb; }
+.sidebar-close { background:transparent; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted); padding:4px; border-radius:8px; transition:var(--transition); }
+.sidebar-close:hover { background:var(--bg-surface-hover); color:var(--text-primary); }
+.sidebar-nav { padding:10px 0; flex:1; }
+.sidebar-item {
+  display:flex; align-items:center; gap:10px; padding:11px 16px; margin:3px 10px;
+  border-radius:var(--radius-md); text-decoration:none; color:var(--text-secondary);
+  font-size:0.9rem; font-weight:500; transition:var(--transition); border:1px solid transparent;
+}
+.sidebar-item:hover { background:#eff6ff; color:#2563eb; }
+[data-theme="dark"] .sidebar-item:hover { background:rgba(59,130,246,0.15); }
+.sidebar-item.active { background:#2563eb; color:#fff; border-color:#2563eb; }
+.sidebar-item .icon { font-size:1.1rem; width:22px; text-align:center; }
+.sidebar-divider { height:1px; background:var(--border-light); margin:10px 14px; }
+.sidebar-footer { padding:12px 14px 18px; border-top:1px solid var(--border-light); margin-top:auto; }
+.sidebar-logout {
+  display:flex; align-items:center; gap:10px; padding:11px 16px; border-radius:var(--radius-md);
+  text-decoration:none; color:#ef4444; font-size:0.9rem; font-weight:500; transition:var(--transition);
+}
+.sidebar-logout:hover { background:#fef2f2; }
+
+/* ========== Content ========== */
+.content { padding:18px; max-width:1000px; margin:0 auto; }
+
+/* ========== SEVERITY CARDS - Modern Gradient Style ========== */
+.severity-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px;
+}
+.sev-card {
+  position:relative; overflow:hidden;
+  border-radius:var(--radius-lg); padding:20px 16px;
+  color:#fff; text-align:center; transition:var(--transition);
+  box-shadow:0 8px 25px rgba(0,0,0,0.15);
+  cursor:pointer; border:1px solid rgba(255,255,255,0.2);
+}
+.sev-card::before {
+  content:''; position:absolute; top:-30%; right:-20%;
+  width:80px; height:80px; border-radius:50%;
+  background:rgba(255,255,255,0.2); filter:blur(10px);
+  transition:var(--transition);
+}
+.sev-card:hover { transform:translateY(-4px); box-shadow:0 12px 35px rgba(0,0,0,0.25); }
+.sev-card:hover::before { transform:scale(1.3); }
+
+.sev-card .num {
+  font-size:2rem; font-weight:800; margin-bottom:4px;
+  text-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+.sev-card .lbl {
+  font-size:0.8rem; font-weight:500; opacity:0.95;
+}
+.sev-card .trend {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:0.75rem; margin-top:8px; padding:4px 10px;
+  border-radius:20px; background:rgba(255,255,255,0.2);
+}
+
+.sev-low { background:var(--grad-low); color:#1f2937; }
+.sev-low .trend { color:#1f2937; }
+.sev-mid { background:var(--grad-mid); }
+.sev-high { background:var(--grad-high); }
+.sev-high .trend { background:rgba(255,255,255,0.3); }
+
+/* ========== Quick Actions ========== */
+.actions-row {
+  display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap;
+}
+.action-btn {
+  flex:1; min-width:140px; padding:14px 16px;
+  border:none; border-radius:var(--radius-md);
+  font-family:'Cairo',sans-serif; font-size:0.9rem; font-weight:600;
+  cursor:pointer; transition:var(--transition);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  box-shadow:0 4px 14px rgba(0,0,0,0.1);
+}
+.action-btn:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(0,0,0,0.2); }
+.action-btn:active { transform:translateY(0) scale(0.98); }
+
+.action-btn.remind {
+  background:var(--grad-primary); color:#fff;
+  box-shadow:0 4px 14px rgba(59,130,246,0.35);
+}
+.action-btn.remind:hover { filter:brightness(1.05); box-shadow:0 6px 20px rgba(59,130,246,0.5); }
+
+.action-btn.call {
+  background:var(--grad-success); color:#fff;
+  box-shadow:0 4px 14px rgba(16,185,129,0.35);
+}
+.action-btn.call:hover { filter:brightness(1.05); box-shadow:0 6px 20px rgba(16,185,129,0.5); }
+
+.action-btn.plan {
+  background:var(--bg-surface); color:var(--text-primary);
+  border:1px solid var(--border-normal);
+}
+.action-btn.plan:hover { background:var(--bg-surface-hover); border-color:#3b82f6; color:#2563eb; }
+
+.action-btn.export {
+  background:var(--grad-brand); color:#fff;
+  box-shadow:0 4px 14px rgba(99,102,241,0.35);
+}
+.action-btn.export:hover { filter:brightness(1.05); box-shadow:0 6px 20px rgba(99,102,241,0.5); }
+
+/* ========== OVERDUE CARDS - Modern Gradient Style ========== */
+.overdue-list { display:flex; flex-direction:column; gap:14px; }
+
+.overdue-card {
+  position:relative; overflow:hidden;
+  background:var(--bg-surface); border:1px solid var(--border-light);
+  border-radius:var(--radius-lg); padding:18px;
+  box-shadow:var(--shadow-card); transition:var(--transition);
+  border-right:4px solid var(--grad-low);
+}
+.overdue-card:hover {
+  transform:translateY(-4px); box-shadow:var(--shadow-hover);
+}
+.overdue-card:active { transform:scale(0.99); }
+.overdue-card.severity-mid { border-right-color:var(--grad-mid); }
+.overdue-card.severity-high { border-right-color:var(--grad-high); }
+.overdue-card.severity-critical { 
+  border-right-color:var(--grad-critical);
+  animation:pulseBorder 2s ease-in-out infinite;
+}
+@keyframes pulseBorder {
+  0%,100%{box-shadow:var(--shadow-card);}
+  50%{box-shadow:0 0 0 3px rgba(239,68,68,0.2), var(--shadow-card);}
+}
+
+.over-header {
+  display:flex; justify-content:space-between; align-items:flex-start;
+  gap:12px; margin-bottom:14px; flex-wrap:wrap;
+}
+.over-info { flex:1; min-width:200px; }
+.over-name {
+  font-size:1.1rem; font-weight:700; color:var(--text-primary);
+  margin-bottom:4px; display:flex; align-items:center; gap:6px;
+}
+.over-name::before {
+  content:'👤'; font-size:1rem;
+}
+.over-phone {
+  font-size:0.85rem; color:var(--text-secondary);
+  display:flex; align-items:center; gap:4px;
+}
+
+.over-badge {
+  padding:6px 14px; border-radius:100px;
+  font-size:0.8rem; font-weight:700; color:#fff;
+  display:inline-flex; align-items:center; gap:4px;
+  white-space:nowrap;
+}
+.over-badge.low { background:var(--grad-low); color:#1f2937; }
+.over-badge.mid { background:var(--grad-mid); }
+.over-badge.high { background:var(--grad-high); }
+.over-badge.critical { 
+  background:var(--grad-critical);
+  animation:pulseBadge 1.5s ease-in-out infinite;
+}
+@keyframes pulseBadge {
+  0%,100%{transform:scale(1);}
+  50%{transform:scale(1.05);}
+}
+
+.over-details {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+  margin-bottom:16px; padding:12px; background:var(--bg-surface-hover);
+  border-radius:var(--radius-md); border:1px solid var(--border-light);
+}
+.over-detail { text-align:center; padding:8px 4px; }
+.over-detail .label { font-size:0.72rem; color:var(--text-muted); font-weight:500; }
+.over-detail .value { 
+  font-size:0.95rem; font-weight:700; color:var(--text-primary); 
+  margin-top:3px;
+}
+.over-detail .value.amount { color:#ef4444; font-weight:800; }
+
+.over-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.over-actions button {
+  flex:1; min-width:70px; padding:10px 12px;
+  border:none; border-radius:var(--radius-sm);
+  font-family:'Cairo',sans-serif; font-size:0.8rem; font-weight:600;
+  cursor:pointer; transition:var(--transition);
+  display:flex; align-items:center; justify-content:center; gap:4px;
+  white-space:nowrap;
+}
+.over-actions button:hover { transform:translateY(-2px); }
+
+.over-actions .btn-remind {
+  background:var(--grad-primary); color:#fff;
+  box-shadow:0 3px 10px rgba(59,130,246,0.3);
+}
+.over-actions .btn-remind:hover { filter:brightness(1.05); box-shadow:0 5px 15px rgba(59,130,246,0.45); }
+
+.over-actions .btn-call {
+  background:var(--grad-success); color:#fff;
+  box-shadow:0 3px 10px rgba(16,185,129,0.3);
+}
+.over-actions .btn-call:hover { filter:brightness(1.05); box-shadow:0 5px 15px rgba(16,185,129,0.45); }
+
+.over-actions .btn-plan {
+  background:var(--bg-surface-hover); color:var(--text-primary);
+  border:1px solid var(--border-normal);
+}
+.over-actions .btn-plan:hover { background:var(--border-light); border-color:#3b82f6; color:#2563eb; }
+
+.over-actions .btn-escalate {
+  background:var(--grad-critical); color:#fff;
+  box-shadow:0 3px 10px rgba(239,68,68,0.3);
+}
+.over-actions .btn-escalate:hover { filter:brightness(1.05); box-shadow:0 5px 15px rgba(239,68,68,0.45); }
+
+/* ========== Filter & Sort ========== */
+.filter-bar {
+  display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;
+  padding:12px; background:var(--bg-surface);
+  border:1px solid var(--border-light); border-radius:var(--radius-md);
+}
+.filter-bar select, .filter-bar input {
+  padding:10px 14px; border:1px solid var(--border-normal);
+  border-radius:var(--radius-sm); font-family:'Cairo',sans-serif;
+  font-size:0.85rem; background:var(--bg-surface-hover);
+  color:var(--text-primary); outline:none; transition:var(--transition);
+}
+.filter-bar select:focus, .filter-bar input:focus {
+  border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,0.15);
+}
+
+/* ========== GLOWING BOTTOM NAV ========== */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; background:var(--bg-surface);
+  border-top:1px solid var(--border-light); display:flex; z-index:100;
+  padding:10px 0 env(safe-area-inset-bottom, 10px); box-shadow:0 -4px 20px rgba(0,0,0,0.08);
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+  text-decoration:none; color:var(--text-muted); font-size:0.72rem; font-weight:500;
+  padding:8px 4px; transition:var(--transition); position:relative; border-radius:14px; margin:0 2px;
+}
+.nav-item::before {
+  content:''; position:absolute; top:-1px; left:50%; transform:translateX(-50%);
+  width:0; height:3px; background:linear-gradient(90deg, #3b82f6, #8b5cf6);
+  border-radius:0 0 6px 6px;
+  box-shadow:0 2px 10px rgba(59,130,246,0.7), 0 0 16px rgba(139,92,246,0.5);
+  opacity:0; transition:width 0.3s ease, opacity 0.3s ease;
+}
+.nav-item:hover::before, .nav-item.active::before { width:34px; opacity:1; }
+.nav-item:hover, .nav-item.active { color:#2563eb; }
+.nav-icon { font-size:1.3rem; padding:6px; border-radius:12px; transition:var(--transition); }
+.nav-item:hover .nav-icon, .nav-item.active .nav-icon {
+  background:rgba(37,99,235,0.1); box-shadow:0 0 12px rgba(37,99,235,0.4); transform:translateY(-2px);
+}
+[data-theme="dark"] .nav-item:hover .nav-icon,
+[data-theme="dark"] .nav-item.active .nav-icon {
+  background:rgba(59,130,246,0.25);
+  box-shadow:0 0 15px rgba(59,130,246,0.6), 0 0 25px rgba(139,92,246,0.3);
+}
+
+/* ========== Toast ========== */
+.toast {
+  position:fixed; top:85px; left:50%; transform:translateX(-50%) translateY(-100px);
+  background:var(--bg-surface); border:1px solid var(--border-normal); border-right:4px solid #059669;
+  color:var(--text-primary); padding:12px 18px; border-radius:var(--radius-md);
+  font-size:0.9rem; font-weight:500; z-index:999; transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:0 8px 25px rgba(0,0,0,0.15); display:flex; align-items:center; gap:8px;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.error { border-right-color:#ef4444; }
+.toast.warning { border-right-color:#f59e0b; }
+.toast.info { border-right-color:#0ea5e9; }
+
+/* ========== Responsive ========== */
+@media(min-width:768px) { .content{padding:22px 28px;} }
+@media(max-width:640px) {
+  .severity-grid { grid-template-columns:1fr; }
+  .over-details { grid-template-columns:1fr; }
+  .over-actions { flex-direction:column; }
+  .over-actions button { width:100%; }
+  .actions-row { flex-direction:column; }
+  .header-title { font-size:1rem; }
+}
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline:2px solid #3b82f6; outline-offset:2px; border-radius:4px;
+}
+</style>
+</head>
+<body>
+
+<!-- Floating Particles -->
+<div class="particle"></div><div class="particle"></div>
+<div class="particle"></div><div class="particle"></div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"><span>⚠️</span><span id="toast-msg">تم تحميل قائمة المتأخرات</span></div>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-right">
+    <button class="menu-btn" onclick="toggleSidebar()" aria-label="القائمة">☰</button>
+    <h1 class="header-title">إدارة المتأخرات</h1>
+  </div>
+  <div class="header-left">
+    <button class="header-btn" onclick="toggleTheme()" id="themeBtn" title="تبديل النمط">🌙</button>
+    <button class="header-btn refresh-btn" onclick="loadOverdues()" title="تحديث" aria-label="تحديث البيانات">🔄</button>
+  </div>
+</header>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">🏢 عراق تكنو</div>
+    <button class="sidebar-close" onclick="toggleSidebar()" aria-label="إغلاق">✕</button>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="sidebar-item"><span class="icon">🏠</span>الرئيسية</a>
+    <a href="new-contract.html" class="sidebar-item"><span class="icon">📝</span>عقد جديد</a>
+    <a href="customers.html" class="sidebar-item"><span class="icon">👥</span>العملاء</a>
+    <a href="guarantors.html" class="sidebar-item"><span class="icon">🛡️</span>الكفلاء</a>
+    <a href="payments.html" class="sidebar-item"><span class="icon">💰</span>الدفعات</a>
+    <a href="collections.html" class="sidebar-item"><span class="icon">🚗</span>التحصيل</a>
+    <a href="overdues.html" class="sidebar-item active"><span class="icon">⚠️</span>المتأخرات</a>
+    <a href="inventory.html" class="sidebar-item"><span class="icon">📦</span>المخزون</a>
+    <a href="reports.html" class="sidebar-item"><span class="icon">📊</span>التقارير</a>
+    <div class="sidebar-divider"></div>
+    <a href="users.html" class="sidebar-item"><span class="icon">🔑</span>المستخدمون</a>
+    <a href="settings.html" class="sidebar-item"><span class="icon">⚙️</span>الإعدادات</a>
+    <a href="help.html" class="sidebar-item"><span class="icon">❓</span>الدعم</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="logout.html" class="sidebar-logout"><span class="icon">🚪</span>تسجيل الخروج</a>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="content">
+  
+  <!-- Severity Summary Cards -->
+  <div class="severity-grid">
+    <div class="sev-card sev-low" onclick="filterBySeverity('low')">
+      <div class="num" id="countLow">5</div>
+      <div class="lbl">1-7 أيام</div>
+      <div class="trend">📉 -2 عن أمس</div>
+    </div>
+    <div class="sev-card sev-mid" onclick="filterBySeverity('mid')">
+      <div class="num" id="countMid">4</div>
+      <div class="lbl">8-30 يوم</div>
+      <div class="trend">📊 ثابت</div>
+    </div>
+    <div class="sev-card sev-high" onclick="filterBySeverity('high')">
+      <div class="num" id="countHigh">3</div>
+      <div class="lbl">+30 يوم حرج</div>
+      <div class="trend">📈 +1 جديد</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="actions-row">
+    <button class="action-btn remind" onclick="sendBulkReminders()">
+      <span>📱</span><span>إرسال تذكيرات جماعية</span>
+    </button>
+    <button class="action-btn call" onclick="scheduleBulkCalls()">
+      <span>📞</span><span>جدولة مكالمات</span>
+    </button>
+    <button class="action-btn plan" onclick="generateRecoveryPlan()">
+      <span>📋</span><span>خطة استرداد</span>
+    </button>
+    <button class="action-btn export" onclick="exportOverdues()">
+      <span>📤</span><span>تصدير التقرير</span>
+    </button>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <select id="filterSeverity" onchange="applyFilters()">
+      <option value="all">جميع المستويات</option>
+      <option value="low">متأخر بسيط (1-7 أيام)</option>
+      <option value="mid">متأخر متوسط (8-30 يوم)</option>
+      <option value="high">حرج (+30 يوم)</option>
+    </select>
+    <input type="text" id="filterSearch" placeholder="بحث بالاسم أو الهاتف..." oninput="applyFilters()">
+    <select id="sortBy" onchange="applyFilters()">
+      <option value="days-desc">الأقدم أولاً</option>
+      <option value="days-asc">الأحدث أولاً</option>
+      <option value="amount-desc">أكبر مبلغ</option>
+      <option value="amount-asc">أصغر مبلغ</option>
+    </select>
+  </div>
+
+  <!-- Overdue List -->
+  <div class="overdue-list" id="overdueList">
+    <!-- Critical Case -->
+    <div class="overdue-card severity-critical" data-days="45" data-amount="250000" data-severity="critical">
+      <div class="over-header">
+        <div class="over-info">
+          <div class="over-name">محمد العبيدي</div>
+          <div class="over-phone">📞 0750 111 2233</div>
+        </div>
+        <span class="over-badge critical">🔴 45 يوم</span>
+      </div>
+      <div class="over-details">
+        <div class="over-detail"><div class="label">المبلغ المتأخر</div><div class="value amount">250,000 د.ع</div></div>
+        <div class="over-detail"><div class="label">القسط</div><div class="value">2 من 6</div></div>
+        <div class="over-detail"><div class="label">آخر تواصل</div><div class="value">منذ 10 أيام</div></div>
+      </div>
+      <div class="over-actions">
+        <button class="btn-remind" onclick="sendReminder('محمد العبيدي', '07501112233')">📱 واتساب</button>
+        <button class="btn-call" onclick="makeCall('07501112233')">📞 اتصال</button>
+        <button class="btn-escalate" onclick="escalateCase('محمد العبيدي')">⚡ تصعيد</button>
+      </div>
+    </div>
+
+    <!-- High Severity -->
+    <div class="overdue-card severity-high" data-days="15" data-amount="90000" data-severity="high">
+      <div class="over-header">
+        <div class="over-info">
+          <div class="over-name">حسين كريم</div>
+          <div class="over-phone">📞 0780 555 1234</div>
+        </div>
+        <span class="over-badge high">⚠️ 15 يوم</span>
+      </div>
+      <div class="over-details">
+        <div class="over-detail"><div class="label">المبلغ المتأخر</div><div class="value amount">90,000 د.ع</div></div>
+        <div class="over-detail"><div class="label">القسط</div><div class="value">2 من 6</div></div>
+        <div class="over-detail"><div class="label">آخر تواصل</div><div class="value">منذ 3 أيام</div></div>
+      </div>
+      <div class="over-actions">
+        <button class="btn-remind" onclick="sendReminder('حسين كريم', '07805551234')">📱 واتساب</button>
+        <button class="btn-call" onclick="makeCall('07805551234')">📞 اتصال</button>
+        <button class="btn-plan" onclick="createPaymentPlan('حسين كريم')">📋 خطة</button>
+      </div>
+    </div>
+
+    <!-- Mid Severity -->
+    <div class="overdue-card severity-mid" data-days="10" data-amount="180000" data-severity="mid">
+      <div class="over-header">
+        <div class="over-info">
+          <div class="over-name">سارة علي</div>
+          <div class="over-phone">📞 0770 987 6543</div>
+        </div>
+        <span class="over-badge mid">🟠 10 أيام</span>
+      </div>
+      <div class="over-details">
+        <div class="over-detail"><div class="label">المبلغ المتأخر</div><div class="value amount">180,000 د.ع</div></div>
+        <div class="over-detail"><div class="label">القسط</div><div class="value">5 من 12</div></div>
+        <div class="over-detail"><div class="label">آخر تواصل</div><div class="value">منذ يومين</div></div>
+      </div>
+      <div class="over-actions">
+        <button class="btn-remind" onclick="sendReminder('سارة علي', '07709876543')">📱 واتساب</button>
+        <button class="btn-call" onclick="makeCall('07709876543')">📞 اتصال</button>
+        <button class="btn-plan" onclick="createPaymentPlan('سارة علي')">📋 خطة</button>
+      </div>
+    </div>
+
+    <!-- Low Severity -->
+    <div class="overdue-card severity-low" data-days="3" data-amount="122222" data-severity="low">
+      <div class="over-header">
+        <div class="over-info">
+          <div class="over-name">أحمد محمد</div>
+          <div class="over-phone">📞 0750 123 4567</div>
+        </div>
+        <span class="over-badge low">🟡 3 أيام</span>
+      </div>
+      <div class="over-details">
+        <div class="over-detail"><div class="label">المبلغ المتأخر</div><div class="value amount">122,222 د.ع</div></div>
+        <div class="over-detail"><div class="label">القسط</div><div class="value">3 من 9</div></div>
+        <div class="over-detail"><div class="label">آخر تواصل</div><div class="value">أمس</div></div>
+      </div>
+      <div class="over-actions">
+        <button class="btn-remind" onclick="sendReminder('أحمد محمد', '07501234567')">📱 واتساب</button>
+        <button class="btn-call" onclick="makeCall('07501234567')">📞 اتصال</button>
+        <button class="btn-plan" onclick="createPaymentPlan('أحمد محمد')">📋 خطة</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>الرئيسية</a>
+  <a href="customers.html" class="nav-item"><span class="nav-icon">👥</span>العملاء</a>
+  <a href="new-contract.html" class="nav-item"><span class="nav-icon">➕</span>عقد</a>
+  <a href="payments.html" class="nav-item"><span class="nav-icon">💰</span>الدفعات</a>
+  <a href="overdues.html" class="nav-item active" aria-current="page"><span class="nav-icon">⚠️</span>المتأخرات</a>
+</nav>
+
+<script>
+// ========== Theme Toggle ==========
+function toggleTheme() {
+  const html = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const current = html.getAttribute('data-theme');
+  const next = current === 'light' ? 'dark' : 'light';
+  html.setAttribute('data-theme', next);
+  btn.textContent = next === 'light' ? '🌙' : '☀️';
+  localStorage.setItem('theme', next);
+  showToast(next === 'light' ? '🌞 النمط النهاري' : '🌙 النمط الليلي');
+}
+
+// ========== Sidebar Toggle ==========
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+  document.body.style.overflow = sb.classList.contains('open') ? 'hidden' : '';
+}
+
+// ========== Toast Notification ==========
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.className = `toast ${type}`;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ========== Filter & Sort Functions ==========
+function applyFilters() {
+  const severity = document.getElementById('filterSeverity').value;
+  const search = document.getElementById('filterSearch').value.toLowerCase();
+  const sortBy = document.getElementById('sortBy').value;
+  
+  const cards = document.querySelectorAll('.overdue-card');
+  const visibleCards = [];
+  
+  cards.forEach(card => {
+    const cardSeverity = card.dataset.severity;
+    const name = card.querySelector('.over-name')?.textContent.toLowerCase() || '';
+    const phone = card.querySelector('.over-phone')?.textContent.toLowerCase() || '';
+    const days = parseInt(card.dataset.days) || 0;
+    const amount = parseInt(card.dataset.amount) || 0;
+    
+    let show = true;
+    
+    // Filter by severity
+    if (severity !== 'all' && cardSeverity !== severity) show = false;
+    
+    // Filter by search
+    if (search && !name.includes(search) && !phone.includes(search)) show = false;
+    
+    card.style.display = show ? 'block' : 'none';
+    if (show) visibleCards.push({ card, days, amount });
+  });
+  
+  // Sort visible cards
+  visibleCards.sort((a, b) => {
+    if (sortBy === 'days-desc') return b.days - a.days;
+    if (sortBy === 'days-asc') return a.days - b.days;
+    if (sortBy === 'amount-desc') return b.amount - a.amount;
+    if (sortBy === 'amount-asc') return a.amount - b.amount;
+    return 0;
+  });
+  
+  // Reorder DOM
+  const list = document.getElementById('overdueList');
+  visibleCards.forEach(item => list.appendChild(item.card));
+  
+  showToast(`🔍 عرض ${visibleCards.length} نتيجة`);
+}
+
+function filterBySeverity(severity) {
+  document.getElementById('filterSeverity').value = severity;
+  applyFilters();
+  showToast(`🎯 عرض المتأخرات: ${severity === 'low' ? 'بسيطة' : severity === 'mid' ? 'متوسطة' : 'حرجة'}`);
+}
+
+// ========== Action Functions ==========
+function sendReminder(name, phone) {
+  const message = `مرحباً ${name}، نود تذكيرك بوجود قسط متأخر. يرجى التواصل معنا لتسوية الوضع. شكراً - عراق تكنو`;
+  const encoded = encodeURIComponent(message);
+  
+  if (confirm(`إرسال تذكير عبر واتساب لـ ${name}؟\n\n${message}`)) {
+    window.open(`https://wa.me/${phone}?text=${encoded}`, '_blank');
+    showToast(`📱 جاري إرسال التذكير لـ ${name}...`);
+  }
+}
+
+function makeCall(phone) {
+  if (confirm(`الاتصال بالرقم: ${phone}\n\nهل تريد المتابعة؟`)) {
+    window.location.href = `tel:${phone}`;
+    showToast(`📞 جاري الاتصال...`);
+  }
+}
+
+function createPaymentPlan(name) {
+  showToast(`📋 جاري إعداد خطة سداد لـ ${name}...`, 'info');
+  setTimeout(() => {
+    showToast(`✅ تم فتح نموذج خطة السداد`, 'success');
+    // In production: open modal or navigate to plan page
+  }, 1000);
+}
+
+function escalateCase(name) {
+  if (confirm(`⚠️ تصعيد حالة ${name} للإدارة؟\n\nسيتم إشعار المدير وإضافة ملاحظة للحساب.`)) {
+    showToast(`⚡ تم تصعيد حالة ${name} للإدارة`, 'warning');
+    // In production: send escalation notification to backend
+  }
+}
+
+function sendBulkReminders() {
+  const count = document.querySelectorAll('.overdue-card[style!="display: none;"]').length;
+  if (count === 0) {
+    showToast('❌ لا توجد حالات لعرض التذكير', 'error');
+    return;
+  }
+  if (confirm(`📱 إرسال تذكير لـ ${count} عميل متأخر؟`)) {
+    showToast(`📤 جاري إرسال ${count} تذكير...`, 'info');
+    setTimeout(() => showToast(`✅ تم إرسال ${count} تذكير بنجاح`, 'success'), 2000);
+  }
+}
+
+function scheduleBulkCalls() {
+  const count = document.querySelectorAll('.overdue-card[style!="display: none;"]').length;
+  showToast(`📞 جاري جدولة ${count} مكالمة...`, 'info');
+  setTimeout(() => showToast(`✅ تم إضافة المكالمات لجدول المتابعات`, 'success'), 1500);
+}
+
+function generateRecoveryPlan() {
+  showToast(`📊 جاري تحليل البيانات وإنشاء خطة...`, 'info');
+  setTimeout(() => {
+    showToast(`✅ تم إنشاء خطة استرداد مخصصة`, 'success');
+    // In production: generate and display recovery plan
+  }, 2000);
+}
+
+function exportOverdues() {
+  showToast(`📤 جاري تحضير ملف التصدير...`, 'info');
+  setTimeout(() => {
+    showToast(`✅ تم تحميل تقرير المتأخرات (CSV)`, 'success');
+    // In production: generate and download CSV/PDF
+  }, 1500);
+}
+
+// ========== Load/Refresh Data ==========
+function loadOverdues() {
+  showToast(`🔄 جاري تحديث البيانات...`, 'info');
+  
+  // Simulate API call
+  setTimeout(() => {
+    // Update counts (mock)
+    document.getElementById('countLow').textContent = Math.floor(Math.random() * 8) + 2;
+    document.getElementById('countMid').textContent = Math.floor(Math.random() * 6) + 1;
+    document.getElementById('countHigh').textContent = Math.floor(Math.random() * 4);
+    
+    showToast(`✅ تم تحديث قائمة المتأخرات`, 'success');
+  }, 1200);
+}
+
+// ========== Initialize ==========
+(function init() {
+  // Load saved theme
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').textContent = saved === 'light' ? '🌙' : '☀️';
+  
+  // Welcome toast
+  setTimeout(() => showToast('⚠️ جاهز لإدارة المتأخرات'), 600);
+  
+  // Keyboard support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.getElementById('sidebar')?.classList.contains('open')) {
+      toggleSidebar();
+    }
+  });
+  
+  // Close sidebar on backdrop click
+  document.getElementById('sidebarOverlay')?.addEventListener('click', toggleSidebar);
+  
+  // Auto-refresh counts every 5 minutes (mock)
+  setInterval(() => {
+    // In production: fetch fresh data from API
+    console.log('Auto-refreshing overdue counts...');
+  }, 300000);
+})();
+</script>
+</body>
+</html>

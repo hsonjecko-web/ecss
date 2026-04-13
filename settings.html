@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>عراق تكنو - الإعدادات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ========== Design System ========== */
+:root {
+  --bg-page: #f8fafc; --bg-surface: #ffffff; --bg-surface-hover: #f1f5f9;
+  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #94a3b8;
+  --border-light: #e2e8f0; --border-normal: #cbd5e1;
+  
+  /* Setting Gradients */
+  --grad-primary: linear-gradient(135deg, #3b82f6, #60a5fa);
+  --grad-success: linear-gradient(135deg, #10b981, #34d399);
+  --grad-warning: linear-gradient(135deg, #f59e0b, #fbbf24);
+  --grad-danger: linear-gradient(135deg, #ef4444, #f87171);
+  --grad-brand: linear-gradient(135deg, #6366f1, #8b5cf6, #3b82f6);
+  --grad-settings: linear-gradient(135deg, #8b5cf6, #6366f1);
+  
+  /* Shadows & Radius */
+  --shadow-card: 0 10px 25px rgba(0,0,0,0.12);
+  --shadow-hover: 0 18px 40px rgba(0,0,0,0.18);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.06);
+  --radius-sm: 10px; --radius-md: 16px; --radius-lg: 20px; --radius-xl: 24px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg-page: #0b1120; --bg-surface: #111827; --bg-surface-hover: #1f2937;
+  --text-primary: #f8fafc; --text-secondary: #94a3b8; --text-muted: #64748b;
+  --border-light: #1e293b; --border-normal: #334155;
+  --shadow-card: 0 10px 25px rgba(0,0,0,0.4);
+  --shadow-hover: 0 18px 40px rgba(0,0,0,0.55);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* ========== Base ========== */
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Cairo',sans-serif; background:var(--bg-page); color:var(--text-primary);
+  line-height:1.5; min-height:100vh; padding-bottom:80px; transition:var(--transition);
+  position:relative; overflow-x:hidden;
+}
+
+/* Animated Background */
+body::before {
+  content:''; position:fixed; inset:0;
+  background:radial-gradient(ellipse at 20% 80%, rgba(139,92,246,0.08) 0%, transparent 50%),
+            radial-gradient(ellipse at 80% 20%, rgba(59,130,246,0.08) 0%, transparent 50%);
+  pointer-events:none; z-index:-1; animation:pulse 10s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.7;} }
+
+/* Floating Setting Particles */
+.particle {
+  position:fixed; width:4px; height:4px; border-radius:50%;
+  background:rgba(139,92,246,0.4); animation:float 6s ease-in-out infinite;
+  pointer-events:none; z-index:-1;
+}
+.particle:nth-child(1){top:20%;left:10%;animation-delay:0s;}
+.particle:nth-child(2){top:60%;left:85%;animation-delay:1s;background:rgba(99,102,241,0.4);}
+.particle:nth-child(3){top:80%;left:25%;animation-delay:2s;}
+.particle:nth-child(4){top:15%;left:70%;animation-delay:3s;background:rgba(59,130,246,0.4);}
+@keyframes float { 0%,100%{transform:translateY(0) scale(1);opacity:0.4;} 50%{transform:translateY(-20px) scale(1.3);opacity:0.7;} }
+
+/* ========== Header ========== */
+.header {
+  position:sticky; top:0; z-index:100; background:var(--bg-surface);
+  border-bottom:1px solid var(--border-light); padding:14px 18px;
+  display:flex; align-items:center; justify-content:space-between; box-shadow:var(--shadow-sm);
+}
+.header-right { display:flex; align-items:center; gap:10px; }
+.menu-btn, .back-btn {
+  background:transparent; border:1px solid var(--border-normal); border-radius:var(--radius-sm);
+  padding:8px 10px; font-size:1.2rem; cursor:pointer; color:var(--text-primary); transition:var(--transition);
+}
+.menu-btn:hover, .back-btn:hover { background:var(--bg-surface-hover); border-color:#3b82f6; color:#2563eb; }
+.header-title { font-size:1.1rem; font-weight:700; display:flex; align-items:center; gap:8px; }
+.header-title::before { content:'⚙️'; font-size:1.2rem; }
+.header-left { display:flex; align-items:center; gap:6px; }
+.header-btn {
+  background:transparent; border:1px solid var(--border-normal); border-radius:var(--radius-sm);
+  padding:8px 10px; font-size:1.1rem; cursor:pointer; color:var(--text-primary); transition:var(--transition);
+}
+.header-btn:hover { background:var(--bg-surface-hover); }
+
+/* ========== Sidebar ========== */
+.sidebar-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.35); backdrop-filter:blur(3px);
+  z-index:200; display:none; opacity:0; transition:opacity 0.25s;
+}
+.sidebar-overlay.show { display:block; opacity:1; }
+.sidebar {
+  position:fixed; top:0; right:-290px; width:280px; height:100vh;
+  background:var(--bg-surface); border-left:1px solid var(--border-light);
+  z-index:300; transition:right 0.3s ease; overflow-y:auto;
+  display:flex; flex-direction:column; box-shadow:0 0 30px rgba(0,0,0,0.2);
+}
+[dir="ltr"] .sidebar { right:auto; left:-290px; border-left:none; border-right:1px solid var(--border-light); }
+[dir="ltr"] .sidebar.open { left:0; }
+.sidebar.open { right:0; }
+.sidebar-header { padding:18px 16px; border-bottom:1px solid var(--border-light); display:flex; align-items:center; justify-content:space-between; }
+.sidebar-brand { font-size:1.1rem; font-weight:700; color:#2563eb; }
+.sidebar-close { background:transparent; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted); padding:4px; border-radius:8px; transition:var(--transition); }
+.sidebar-close:hover { background:var(--bg-surface-hover); color:var(--text-primary); }
+.sidebar-nav { padding:10px 0; flex:1; }
+.sidebar-item {
+  display:flex; align-items:center; gap:10px; padding:11px 16px; margin:3px 10px;
+  border-radius:var(--radius-md); text-decoration:none; color:var(--text-secondary);
+  font-size:0.9rem; font-weight:500; transition:var(--transition); border:1px solid transparent;
+}
+.sidebar-item:hover { background:#eff6ff; color:#2563eb; }
+[data-theme="dark"] .sidebar-item:hover { background:rgba(59,130,246,0.15); }
+.sidebar-item.active { background:#2563eb; color:#fff; border-color:#2563eb; }
+.sidebar-item .icon { font-size:1.1rem; width:22px; text-align:center; }
+.sidebar-divider { height:1px; background:var(--border-light); margin:10px 14px; }
+.sidebar-footer { padding:12px 14px 18px; border-top:1px solid var(--border-light); margin-top:auto; }
+.sidebar-logout {
+  display:flex; align-items:center; gap:10px; padding:11px 16px; border-radius:var(--radius-md);
+  text-decoration:none; color:#ef4444; font-size:0.9rem; font-weight:500; transition:var(--transition);
+}
+.sidebar-logout:hover { background:#fef2f2; }
+
+/* ========== Content ========== */
+.content { padding:18px; max-width:700px; margin:0 auto; }
+
+/* ========== SETTINGS GROUPS - Modern Gradient Style ========== */
+.settings-group {
+  background:var(--bg-surface); border:1px solid var(--border-light);
+  border-radius:var(--radius-xl); margin-bottom:20px;
+  box-shadow:var(--shadow-card); overflow:hidden;
+  border-top:4px solid var(--grad-settings);
+  transition:var(--transition);
+}
+.settings-group:hover { box-shadow:var(--shadow-hover); }
+.settings-group.general { border-top-color:var(--grad-primary); }
+.settings-group.financial { border-top-color:var(--grad-success); }
+.settings-group.notifications { border-top-color:var(--grad-warning); }
+.settings-group.security { border-top-color:var(--grad-danger); }
+
+.settings-group h3 {
+  padding:18px 20px 14px; font-size:1rem; font-weight:700;
+  color:var(--text-primary); border-bottom:1px solid var(--border-light);
+  display:flex; align-items:center; gap:8px;
+}
+.settings-group h3::before {
+  content:''; width:4px; height:18px; border-radius:2px;
+  background:var(--grad-settings);
+}
+
+/* ========== Setting Items - Modern Style ========== */
+.setting-item {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 20px; border-bottom:1px solid var(--border-light);
+  transition:background 0.2s ease; cursor:pointer;
+}
+.setting-item:last-child { border-bottom:none; }
+.setting-item:hover { background:var(--bg-surface-hover); }
+.setting-item.clickable:hover { background:#eff6ff; }
+
+.setting-right { display:flex; align-items:center; gap:14px; flex:1; min-width:0; }
+.setting-icon {
+  width:40px; height:40px; border-radius:var(--radius-sm);
+  background:var(--bg-surface-hover); display:flex; align-items:center; justify-content:center;
+  font-size:1.2rem; flex-shrink:0; transition:var(--transition);
+}
+.setting-item.clickable:hover .setting-icon {
+  background:#eff6ff; transform:scale(1.05);
+}
+.setting-info { flex:1; min-width:0; }
+.setting-name {
+  font-size:0.95rem; font-weight:600; color:var(--text-primary);
+  margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.setting-desc {
+  font-size:0.8rem; color:var(--text-muted);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+/* ========== Toggle Switch - Modern Gradient Style ========== */
+.toggle {
+  width:52px; height:30px; background:var(--border-normal);
+  border-radius:100px; position:relative; cursor:pointer;
+  transition:var(--transition); flex-shrink:0;
+  border:2px solid transparent;
+}
+.toggle::before {
+  content:''; position:absolute; inset:-2px; border-radius:100px;
+  background:var(--grad-success); opacity:0; transition:opacity 0.3s ease;
+}
+.toggle.on { background:var(--grad-success); }
+.toggle.on::before { opacity:1; }
+.toggle .knob {
+  width:24px; height:24px; background:#fff; border-radius:50%;
+  position:absolute; top:3px; right:3px; transition:right 0.3s ease;
+  box-shadow:0 2px 6px rgba(0,0,0,0.2);
+}
+[dir="ltr"] .toggle .knob { right:auto; left:3px; }
+.toggle.on .knob { right:25px; }
+[dir="ltr"] .toggle.on .knob { right:auto; left:25px; }
+.toggle:hover .knob { box-shadow:0 3px 10px rgba(0,0,0,0.3); }
+
+/* ========== Language & Currency Select ========== */
+.lang-select, .currency-select {
+  padding:8px 14px; border:1px solid var(--border-normal);
+  border-radius:var(--radius-sm); font-family:'Cairo',sans-serif;
+  font-size:0.85rem; background:var(--bg-surface-hover);
+  color:var(--text-primary); outline:none; transition:var(--transition);
+  min-width:120px;
+}
+.lang-select:focus, .currency-select:focus {
+  border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,0.15);
+}
+
+/* ========== Setting Arrow ========== */
+.setting-arrow {
+  color:var(--text-muted); font-size:1.1rem;
+  transition:var(--transition); flex-shrink:0;
+}
+.setting-item.clickable:hover .setting-arrow {
+  color:#3b82f6; transform:translateX(-4px);
+}
+
+/* ========== Save Button ========== */
+.save-section {
+  position:sticky; bottom:80px; padding:16px;
+  background:var(--bg-surface); border:1px solid var(--border-light);
+  border-radius:var(--radius-lg); box-shadow:var(--shadow-card);
+  margin-top:24px; z-index:50;
+}
+.btn-save {
+  width:100%; padding:14px; background:var(--grad-settings); color:#fff;
+  border:none; border-radius:var(--radius-md); font-family:'Cairo',sans-serif;
+  font-size:0.95rem; font-weight:700; cursor:pointer;
+  transition:var(--transition); box-shadow:0 6px 18px rgba(139,92,246,0.35);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-save:hover {
+  filter:brightness(1.05); box-shadow:0 8px 24px rgba(139,92,246,0.5);
+  transform:translateY(-2px);
+}
+.btn-save:active { transform:translateY(0) scale(0.98); }
+
+/* ========== GLOWING BOTTOM NAV ========== */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; background:var(--bg-surface);
+  border-top:1px solid var(--border-light); display:flex; z-index:100;
+  padding:10px 0 env(safe-area-inset-bottom, 10px); box-shadow:0 -4px 20px rgba(0,0,0,0.08);
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+  text-decoration:none; color:var(--text-muted); font-size:0.72rem; font-weight:500;
+  padding:8px 4px; transition:var(--transition); position:relative; border-radius:14px; margin:0 2px;
+}
+.nav-item::before {
+  content:''; position:absolute; top:-1px; left:50%; transform:translateX(-50%);
+  width:0; height:3px; background:linear-gradient(90deg, #3b82f6, #8b5cf6);
+  border-radius:0 0 6px 6px;
+  box-shadow:0 2px 10px rgba(59,130,246,0.7), 0 0 16px rgba(139,92,246,0.5);
+  opacity:0; transition:width 0.3s ease, opacity 0.3s ease;
+}
+.nav-item:hover::before, .nav-item.active::before { width:34px; opacity:1; }
+.nav-item:hover, .nav-item.active { color:#2563eb; }
+.nav-icon { font-size:1.3rem; padding:6px; border-radius:12px; transition:var(--transition); }
+.nav-item:hover .nav-icon, .nav-item.active .nav-icon {
+  background:rgba(37,99,235,0.1); box-shadow:0 0 12px rgba(37,99,235,0.4); transform:translateY(-2px);
+}
+[data-theme="dark"] .nav-item:hover .nav-icon,
+[data-theme="dark"] .nav-item.active .nav-icon {
+  background:rgba(59,130,246,0.25);
+  box-shadow:0 0 15px rgba(59,130,246,0.6), 0 0 25px rgba(139,92,246,0.3);
+}
+
+/* ========== Toast ========== */
+.toast {
+  position:fixed; top:85px; left:50%; transform:translateX(-50%) translateY(-100px);
+  background:var(--bg-surface); border:1px solid var(--border-normal); border-right:4px solid #059669;
+  color:var(--text-primary); padding:12px 18px; border-radius:var(--radius-md);
+  font-size:0.9rem; font-weight:500; z-index:999; transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:0 8px 25px rgba(0,0,0,0.15); display:flex; align-items:center; gap:8px;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.error { border-right-color:#ef4444; }
+.toast.warning { border-right-color:#f59e0b; }
+.toast.info { border-right-color:#0ea5e9; }
+
+/* ========== Responsive ========== */
+@media(min-width:768px) { .content{padding:22px 28px;} }
+@media(max-width:480px) {
+  .setting-right { gap:10px; }
+  .setting-icon { width:36px; height:36px; font-size:1.1rem; }
+  .setting-name { font-size:0.9rem; }
+  .setting-desc { font-size:0.75rem; }
+  .header-title { font-size:1rem; }
+}
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline:2px solid #3b82f6; outline-offset:2px; border-radius:4px;
+}
+</style>
+</head>
+<body>
+
+<!-- Floating Particles -->
+<div class="particle"></div><div class="particle"></div>
+<div class="particle"></div><div class="particle"></div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"><span>✓</span><span id="toast-msg">تم تحميل الإعدادات</span></div>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-right">
+    <button class="menu-btn" onclick="toggleSidebar()" aria-label="القائمة">☰</button>
+    <h1 class="header-title">الإعدادات</h1>
+  </div>
+  <div class="header-left">
+    <button class="header-btn" onclick="toggleTheme()" id="themeBtn" title="تبديل النمط">🌙</button>
+  </div>
+</header>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">🏢 عراق تكنو</div>
+    <button class="sidebar-close" onclick="toggleSidebar()" aria-label="إغلاق">✕</button>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="sidebar-item"><span class="icon">🏠</span>الرئيسية</a>
+    <a href="new-contract.html" class="sidebar-item"><span class="icon">📝</span>عقد جديد</a>
+    <a href="customers.html" class="sidebar-item"><span class="icon">👥</span>العملاء</a>
+    <a href="guarantors.html" class="sidebar-item"><span class="icon">🛡️</span>الكفلاء</a>
+    <a href="payments.html" class="sidebar-item"><span class="icon">💰</span>الدفعات</a>
+    <a href="collections.html" class="sidebar-item"><span class="icon">🚗</span>التحصيل</a>
+    <a href="overdues.html" class="sidebar-item"><span class="icon">⚠️</span>المتأخرات</a>
+    <a href="inventory.html" class="sidebar-item"><span class="icon">📦</span>المخزون</a>
+    <a href="reports.html" class="sidebar-item"><span class="icon">📊</span>التقارير</a>
+    <div class="sidebar-divider"></div>
+    <a href="users.html" class="sidebar-item"><span class="icon">🔑</span>المستخدمون</a>
+    <a href="settings.html" class="sidebar-item active"><span class="icon">⚙️</span>الإعدادات</a>
+    <a href="help.html" class="sidebar-item"><span class="icon">❓</span>الدعم</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="logout.html" class="sidebar-logout"><span class="icon">🚪</span>تسجيل الخروج</a>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="content">
+  
+  <!-- General Settings -->
+  <div class="settings-group general">
+    <h3>⚙️ إعدادات عامة</h3>
+    
+    <div class="setting-item" onclick="toggleThemeSwitch()">
+      <div class="setting-right">
+        <div class="setting-icon">🌙</div>
+        <div class="setting-info">
+          <div class="setting-name">الوضع الليلي</div>
+          <div class="setting-desc">تفعيل المظهر الداكن للتطبيق</div>
+        </div>
+      </div>
+      <div class="toggle" id="themeToggle"><div class="knob"></div></div>
+    </div>
+    
+    <div class="setting-item">
+      <div class="setting-right">
+        <div class="setting-icon">🌐</div>
+        <div class="setting-info">
+          <div class="setting-name">لغة التطبيق</div>
+          <div class="setting-desc">اختر لغة الواجهة</div>
+        </div>
+      </div>
+      <select class="lang-select" id="langSelect" onchange="changeLanguage(this.value)">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="ku">Kurdî</option>
+      </select>
+    </div>
+    
+    <div class="setting-item clickable">
+      <div class="setting-right">
+        <div class="setting-icon">💱</div>
+        <div class="setting-info">
+          <div class="setting-name">العملة الافتراضية</div>
+          <div class="setting-desc">دينار عراقي (IQD)</div>
+        </div>
+      </div>
+      <span class="setting-arrow">←</span>
+    </div>
+  </div>
+
+  <!-- Financial Settings -->
+  <div class="settings-group financial">
+    <h3>💰 إعدادات مالية</h3>
+    
+    <div class="setting-item clickable">
+      <div class="setting-right">
+        <div class="setting-icon">📊</div>
+        <div class="setting-info">
+          <div class="setting-name">سعر الصرف</div>
+          <div class="setting-desc">1 USD = 1,320 IQD</div>
+        </div>
+      </div>
+      <span class="setting-arrow">←</span>
+    </div>
+    
+    <div class="setting-item clickable">
+      <div class="setting-right">
+        <div class="setting-icon">📈</div>
+        <div class="setting-info">
+          <div class="setting-name">الفائدة الافتراضية</div>
+          <div class="setting-desc">10% سنوياً</div>
+        </div>
+      </div>
+      <span class="setting-arrow">←</span>
+    </div>
+    
+    <div class="setting-item clickable">
+      <div class="setting-right">
+        <div class="setting-icon">💵</div>
+        <div class="setting-info">
+          <div class="setting-name">الحد الأقصى للقرض</div>
+          <div class="setting-desc">5,000,000 دينار عراقي</div>
+        </div>
+      </div>
+      <span class="setting-arrow">←</span>
+    </div>
+  </div>
+
+  <!-- Notification Settings -->
+  <div class="settings-group notifications">
+    <h3>🔔 الإشعارات</h3>
+    
+    <div class="setting-item">
+      <div class="setting-right">
+        <div class="setting-icon">⏰</div>
+        <div class="setting-info">
+          <div class="setting-name">تذكير قبل الاستحقاق</div>
+          <div class="setting-desc">إرسال تنبيه قبل يومين</div>
+        </div>
+      </div>
+      <div class="toggle on" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
+    </div>
+    
+    <div class="setting-item">
+      <div class="setting-right">
+        <div class="setting-icon">📱</div>
+        <div class="setting-info">
+          <div class="setting-name">تنبيهات المتأخرات</div>
+          <div class="setting-desc">إشعار فوري عند التأخر</div>
+        </div>
+      </div>
+      <div class="toggle on" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
+    </div>
+    
+    <div class="setting-item">
+      <div class="setting-right">
+        <div class="setting-icon">📧</div>
+        <div class="setting-info">
+          <div class="setting-name">تقارير يومية بالبريد</div>
+          <div class="setting-desc">إرسال كل يوم الساعة 8 مساءً</div>
+        </div>
+      </div>
+      <div class="toggle" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
+    </div>
+    
+    <div class="setting-item">
+      <div class="setting-right">
+        <div class="setting-icon">🔊</div>
+        <div class="setting-info">
+          <div class="setting-name">أصوات التنبيهات</div>
+          <div class="setting-desc">تشغيل صوت عند الإشعار</div>
+        </div>
+      </div>
+      <div class="toggle on" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
+    </div>
+  </div>
+
+  <!-- Security Settings -->
+  <div class="settings-group security">
+    <h3>🔒 الأمان والخصوصية</h3>
+    
+    <div class="setting-item clickable">
+      <div class="setting-right">
+        <div class="setting-icon">🔐</div>
+        <div class="setting-info">
+          <div class="setting-name">المصادقة الثنائية (2FA)</div>
+          <div class="setting-desc">زيادة أمان حسابك</div>
+        </div>
+      </div>
+      <span class="setting-arrow">←</span>
+    </div>
+    
+    <div class="setting-item">
+      <div class="setting-right">
+        <div class="setting-icon">📋</div>
+        <div class="setting-info">
+          <div class="setting-name">سجل التدقيق</div>
+          <div class="setting-desc">تتبع جميع التغييرات</div>
+        </div>
+      </div>
+      <div class="toggle on" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
+    </div>
+    
+    <div class="setting-item clickable">
+      <div class="setting-right">
+        <div class="setting-icon">🗑️</div>
+        <div class="setting-info">
+          <div class="setting-name">مسح البيانات المؤقتة</div>
+          <div class="setting-desc">تحرير مساحة التخزين</div>
+        </div>
+      </div>
+      <span class="setting-arrow">←</span>
+    </div>
+    
+    <div class="setting-item clickable">
+      <div class="setting-right">
+        <div class="setting-icon">🔄</div>
+        <div class="setting-info">
+          <div class="setting-name">نسخة احتياطية</div>
+          <div class="setting-desc">حفظ واستعادة البيانات</div>
+        </div>
+      </div>
+      <span class="setting-arrow">←</span>
+    </div>
+  </div>
+
+  <!-- Save Button -->
+  <div class="save-section">
+    <button class="btn-save" onclick="saveSettings()">
+      <span>💾</span>
+      <span>حفظ التغييرات</span>
+    </button>
+  </div>
+
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>الرئيسية</a>
+  <a href="customers.html" class="nav-item"><span class="nav-icon">👥</span>العملاء</a>
+  <a href="new-contract.html" class="nav-item"><span class="nav-icon">➕</span>عقد</a>
+  <a href="payments.html" class="nav-item"><span class="nav-icon">💰</span>الدفعات</a>
+  <a href="settings.html" class="nav-item active" aria-current="page"><span class="nav-icon">⚙️</span>الإعدادات</a>
+</nav>
+
+<script>
+// ========== Theme Management ==========
+function toggleTheme() {
+  const html = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const toggle = document.getElementById('themeToggle');
+  const current = html.getAttribute('data-theme');
+  const next = current === 'light' ? 'dark' : 'light';
+  
+  html.setAttribute('data-theme', next);
+  btn.textContent = next === 'light' ? '🌙' : '☀️';
+  toggle.classList.toggle('on');
+  localStorage.setItem('theme', next);
+  showToast(next === 'light' ? '🌞 تم تفعيل النمط النهاري' : '🌙 تم تفعيل النمط الليلي');
+}
+
+function toggleThemeSwitch() {
+  toggleTheme();
+}
+
+// ========== Language Change ==========
+function changeLanguage(lang) {
+  showToast(`🌐 تم تغيير اللغة إلى ${lang === 'ar' ? 'العربية' : lang === 'en' ? 'English' : 'Kurdî'}`);
+  // In production: load language file and update UI
+}
+
+// ========== Save Settings ==========
+function saveSettings() {
+  // Collect settings
+  const settings = {
+    theme: document.documentElement.getAttribute('data-theme'),
+    language: document.getElementById('langSelect').value,
+    notifications: {
+      dueReminder: document.querySelectorAll('.notifications .toggle.on')[0]?.classList.contains('on'),
+      overdueAlerts: document.querySelectorAll('.notifications .toggle.on')[1]?.classList.contains('on'),
+      dailyReports: document.querySelectorAll('.notifications .toggle')[2]?.classList.contains('on'),
+      sounds: document.querySelectorAll('.notifications .toggle.on')[3]?.classList.contains('on')
+    },
+    security: {
+      auditLog: document.querySelectorAll('.security .toggle.on')[0]?.classList.contains('on')
+    }
+  };
+  
+  // Save to localStorage
+  localStorage.setItem('appSettings', JSON.stringify(settings));
+  
+  showToast('✅ تم حفظ الإعدادات بنجاح');
+  
+  // Visual feedback on button
+  const btn = document.querySelector('.btn-save');
+  btn.innerHTML = '<span>✓</span><span>تم الحفظ!</span>';
+  btn.style.background = 'var(--grad-success)';
+  setTimeout(() => {
+    btn.innerHTML = '<span>💾</span><span>حفظ التغييرات</span>';
+    btn.style.background = '';
+  }, 2000);
+}
+
+// ========== Sidebar Toggle ==========
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+  document.body.style.overflow = sb.classList.contains('open') ? 'hidden' : '';
+}
+
+// ========== Toast Notification ==========
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.className = `toast ${type}`;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ========== Initialize ==========
+(function init() {
+  // Load saved theme
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').textContent = saved === 'light' ? '🌙' : '☀️';
+  if (saved === 'dark') {
+    document.getElementById('themeToggle').classList.add('on');
+  }
+  
+  // Load saved language
+  const savedLang = localStorage.getItem('language') || 'ar';
+  document.getElementById('langSelect').value = savedLang;
+  
+  // Load saved settings for toggles
+  const savedSettings = JSON.parse(localStorage.getItem('appSettings') || '{}');
+  if (savedSettings.notifications) {
+    const toggles = document.querySelectorAll('.notifications .toggle');
+    if (savedSettings.notifications.dueReminder !== undefined) toggles[0].classList.toggle('on', savedSettings.notifications.dueReminder);
+    if (savedSettings.notifications.overdueAlerts !== undefined) toggles[1].classList.toggle('on', savedSettings.notifications.overdueAlerts);
+    if (savedSettings.notifications.dailyReports !== undefined) toggles[2].classList.toggle('on', savedSettings.notifications.dailyReports);
+    if (savedSettings.notifications.sounds !== undefined) toggles[3].classList.toggle('on', savedSettings.notifications.sounds);
+  }
+  if (savedSettings.security?.auditLog !== undefined) {
+    document.querySelectorAll('.security .toggle')[0]?.classList.toggle('on', savedSettings.security.auditLog);
+  }
+  
+  // Welcome toast
+  setTimeout(() => showToast('⚙️ جاهز لتخصيص الإعدادات'), 600);
+  
+  // Keyboard support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.getElementById('sidebar')?.classList.contains('open')) {
+      toggleSidebar();
+    }
+    if (e.key === 'Enter' && document.activeElement?.classList.contains('setting-item')) {
+      document.activeElement.click();
+    }
+  });
+  
+  // Close sidebar on backdrop click
+  document.getElementById('sidebarOverlay')?.addEventListener('click', toggleSidebar);
+  
+  // Make clickable items accessible
+  document.querySelectorAll('.setting-item.clickable').forEach(item => {
+    item.setAttribute('role', 'button');
+    item.setAttribute('tabindex', '0');
+    item.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        item.click();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

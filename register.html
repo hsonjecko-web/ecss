@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>عراق تكنو - التسجيل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F9FC; --surface: #FFFFFF; --text-primary: #1F2937;
+  --text-secondary: #6B7280; --border: #E5E7EB; --primary: #3B82F6;
+  --success: #22C55E; --warning: #FACC15; --danger: #EF4444;
+  --shadow-1: 0 10px 25px rgba(0,0,0,0.08); --shadow-2: 0 4px 10px rgba(0,0,0,0.05);
+  --radius: 16px;
+}
+[data-theme="dark"] {
+  --bg: #0F172A; --surface: #111827; --text-primary: #F9FAFB;
+  --text-secondary: #9CA3AF; --border: #1F2937;
+  --shadow-1: 0 10px 25px rgba(0,0,0,0.4); --shadow-2: 0 4px 10px rgba(0,0,0,0.3);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text-primary);
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  transition: background .3s, color .3s;
+}
+.container {
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-1), var(--shadow-2);
+  padding: 36px 24px; width: 100%; max-width: 420px; transition: transform .2s;
+}
+.container:hover { transform: translateY(-2px); }
+.header { text-align: center; margin-bottom: 28px; }
+.logo {
+  width: 64px; height: 64px; background: linear-gradient(135deg, var(--primary), #60A5FA);
+  border-radius: 16px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700; color: #fff;
+}
+.header h1 { font-size: 22px; font-weight: 700; }
+.header p { font-size: 13px; color: var(--text-secondary); }
+.steps {
+  display: flex; justify-content: center; gap: 8px; margin-bottom: 24px;
+}
+.step {
+  width: 32px; height: 4px; border-radius: 2px; background: var(--border); transition: background .3s;
+}
+.step.active { background: var(--primary); }
+.form-group { margin-bottom: 16px; text-align: right; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--text-secondary); }
+.form-group input {
+  width: 100%; padding: 13px 14px; border: 2px solid var(--border); border-radius: 12px;
+  font-family: 'Cairo', sans-serif; font-size: 14px; background: var(--bg);
+  color: var(--text-primary); outline: none; transition: border-color .2s;
+}
+.form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+.btn-primary {
+  width: 100%; padding: 13px; background: linear-gradient(135deg, var(--primary), #60A5FA);
+  color: #fff; border: none; border-radius: 12px; font-family: 'Cairo', sans-serif;
+  font-size: 15px; font-weight: 700; cursor: pointer; transition: transform .15s;
+  box-shadow: 0 4px 15px rgba(59,130,246,0.3);
+}
+.btn-primary:active { transform: scale(0.97); }
+.otp-section { display: none; text-align: center; }
+.otp-section.show { display: block; }
+.register-section.hide { display: none; }
+.otp-inputs {
+  display: flex; justify-content: center; gap: 10px; margin: 24px 0; direction: ltr;
+}
+.otp-inputs input {
+  width: 48px; height: 56px; text-align: center; font-size: 22px; font-weight: 700;
+  border: 2px solid var(--border); border-radius: 12px; background: var(--bg);
+  color: var(--text-primary); font-family: 'Cairo', sans-serif; outline: none;
+}
+.otp-inputs input:focus { border-color: var(--primary); }
+.resend { margin-top: 16px; font-size: 13px; color: var(--text-secondary); }
+.resend a { color: var(--primary); text-decoration: none; font-weight: 600; cursor: pointer; }
+.back-link {
+  display: block; text-align: center; margin-top: 16px; color: var(--text-secondary);
+  font-size: 13px; text-decoration: none; cursor: pointer;
+}
+.settings-bar { display: flex; justify-content: center; gap: 10px; margin-bottom: 16px; }
+.settings-bar button {
+  padding: 5px 12px; border: 2px solid var(--border); border-radius: 8px; background: var(--bg);
+  color: var(--text-primary); font-family: 'Cairo', sans-serif; font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: all .2s;
+}
+.toast {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
+  background: var(--success); color: #fff; padding: 12px 24px; border-radius: 12px;
+  font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 600; z-index: 999;
+  transition: transform .4s; box-shadow: 0 8px 25px rgba(34,197,94,0.3);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="toast" id="toast">✅ تم إرسال رمز التحقق</div>
+<div class="container">
+  <div class="settings-bar">
+    <button onclick="toggleTheme()" id="themeBtn">🌙</button>
+    <button onclick="toggleLang()">EN</button>
+  </div>
+  <div class="header">
+    <div class="logo">IT</div>
+    <h1>إنشاء حساب جديد</h1>
+    <p>أنشئ حسابك في عراق تكنو</p>
+  </div>
+  <div class="steps">
+    <div class="step active" id="step1"></div>
+    <div class="step" id="step2"></div>
+  </div>
+
+  <div class="register-section" id="regSection">
+    <form onsubmit="sendOTP(event)">
+      <div class="form-group">
+        <label>الاسم الكامل</label>
+        <input type="text" placeholder="أدخل اسمك" required>
+      </div>
+      <div class="form-group">
+        <label>رقم الهاتف</label>
+        <input type="tel" placeholder="07XX XXX XXXX" required>
+      </div>
+      <div class="form-group">
+        <label>العنوان</label>
+        <input type="text" placeholder="المدينة / الحي">
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" placeholder="6 أحرف على الأقل" required minlength="6">
+      </div>
+      <div class="form-group">
+        <label>تأكيد كلمة المرور</label>
+        <input type="password" placeholder="أعد كلمة المرور" required>
+      </div>
+      <button type="submit" class="btn-primary">إرسال رمز التحقق OTP</button>
+    </form>
+  </div>
+
+  <div class="otp-section" id="otpSection">
+    <h3 style="margin-bottom:8px;">أدخل رمز التحقق</h3>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">تم إرسال رمز من 4 أرقام إلى هاتفك</p>
+    <div class="otp-inputs">
+      <input type="text" maxlength="1" oninput="otpMove(this,1)">
+      <input type="text" maxlength="1" oninput="otpMove(this,2)">
+      <input type="text" maxlength="1" oninput="otpMove(this,3)">
+      <input type="text" maxlength="1" oninput="verifyOTP()">
+    </div>
+    <button class="btn-primary" onclick="verifyOTP()">تأكيد</button>
+    <div class="resend">لم تستلم الرمز؟ <a onclick="resendOTP()">إعادة الإرسال</a></div>
+    <a class="back-link" onclick="backToRegister()">← العودة</a>
+  </div>
+</div>
+
+<script>
+function sendOTP(e) {
+  e.preventDefault();
+  document.getElementById('regSection').classList.add('hide');
+  document.getElementById('otpSection').classList.add('show');
+  document.getElementById('step2').classList.add('active');
+  showToast('✅ تم إرسال رمز التحقق');
+}
+function otpMove(el, next) {
+  if(el.value.length === 1 && next < 4) {
+    el.parentElement.children[next].focus();
+  }
+}
+function verifyOTP() {
+  const inputs = document.querySelectorAll('.otp-inputs input');
+  let code = '';
+  inputs.forEach(i => code += i.value);
+  if(code.length === 4) {
+    showToast('✅ تم التحقق بنجاح!');
+    setTimeout(() => window.location.href = 'dashboard.html', 1500);
+  }
+}
+function resendOTP() { showToast('📱 تم إعادة إرسال الرمز'); }
+function backToRegister() {
+  document.getElementById('regSection').classList.remove('hide');
+  document.getElementById('otpSection').classList.remove('show');
+  document.getElementById('step2').classList.remove('active');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function toggleTheme() {
+  const h = document.documentElement;
+  const d = h.getAttribute('data-theme') === 'dark';
+  h.setAttribute('data-theme', d ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = d ? '🌙' : '☀️';
+  localStorage.setItem('theme', d ? 'light' : 'dark');
+}
+function toggleLang() {
+  const h = document.documentElement;
+  const r = h.getAttribute('dir') === 'rtl';
+  h.setAttribute('dir', r ? 'ltr' : 'rtl');
+  h.setAttribute('lang', r ? 'en' : 'ar');
+}
+(function(){
+  if(localStorage.getItem('theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('themeBtn').textContent = '☀️';
+  }
+})();
+</script>
+</body>
+</html>

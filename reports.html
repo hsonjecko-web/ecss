@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>عراق تكنو - مركز التقارير</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ========== Design System ========== */
+:root {
+  --bg-page: #f8fafc; --bg-surface: #ffffff; --bg-surface-hover: #f1f5f9;
+  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #94a3b8;
+  --border-light: #e2e8f0; --border-normal: #cbd5e1;
+  
+  /* Report Gradients */
+  --grad-sales: linear-gradient(135deg, #10b981, #34d399);
+  --grad-collection: linear-gradient(135deg, #3b82f6, #60a5fa);
+  --grad-profit: linear-gradient(135deg, #8b5cf6, #a78bfa);
+  --grad-overdue: linear-gradient(135deg, #f59e0b, #fbbf24);
+  --grad-danger: linear-gradient(135deg, #ef4444, #f87171);
+  --grad-brand: linear-gradient(135deg, #6366f1, #8b5cf6, #3b82f6);
+  --grad-chart: linear-gradient(135deg, #6366f1, #3b82f6, #0ea5e9);
+  
+  /* Shadows & Radius */
+  --shadow-card: 0 10px 25px rgba(0,0,0,0.12);
+  --shadow-hover: 0 18px 40px rgba(0,0,0,0.18);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.06);
+  --radius-sm: 10px; --radius-md: 16px; --radius-lg: 20px; --radius-xl: 24px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg-page: #0b1120; --bg-surface: #111827; --bg-surface-hover: #1f2937;
+  --text-primary: #f8fafc; --text-secondary: #94a3b8; --text-muted: #64748b;
+  --border-light: #1e293b; --border-normal: #334155;
+  --shadow-card: 0 10px 25px rgba(0,0,0,0.4);
+  --shadow-hover: 0 18px 40px rgba(0,0,0,0.55);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* ========== Base ========== */
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Cairo',sans-serif; background:var(--bg-page); color:var(--text-primary);
+  line-height:1.5; min-height:100vh; padding-bottom:80px; transition:var(--transition);
+  position:relative; overflow-x:hidden;
+}
+
+/* Animated Background */
+body::before {
+  content:''; position:fixed; inset:0;
+  background:radial-gradient(ellipse at 20% 80%, rgba(99,102,241,0.08) 0%, transparent 50%),
+            radial-gradient(ellipse at 80% 20%, rgba(59,130,246,0.08) 0%, transparent 50%);
+  pointer-events:none; z-index:-1; animation:pulse 10s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.7;} }
+
+/* Floating Chart Particles */
+.particle {
+  position:fixed; width:4px; height:4px; border-radius:50%;
+  background:rgba(99,102,241,0.4); animation:float 6s ease-in-out infinite;
+  pointer-events:none; z-index:-1;
+}
+.particle:nth-child(1){top:20%;left:10%;animation-delay:0s;}
+.particle:nth-child(2){top:60%;left:85%;animation-delay:1s;background:rgba(59,130,246,0.4);}
+.particle:nth-child(3){top:80%;left:25%;animation-delay:2s;}
+.particle:nth-child(4){top:15%;left:70%;animation-delay:3s;background:rgba(14,165,233,0.4);}
+@keyframes float { 0%,100%{transform:translateY(0) scale(1);opacity:0.4;} 50%{transform:translateY(-20px) scale(1.3);opacity:0.7;} }
+
+/* ========== Header ========== */
+.header {
+  position:sticky; top:0; z-index:100; background:var(--bg-surface);
+  border-bottom:1px solid var(--border-light); padding:14px 18px;
+  display:flex; align-items:center; justify-content:space-between; box-shadow:var(--shadow-sm);
+}
+.header-right { display:flex; align-items:center; gap:10px; }
+.menu-btn, .back-btn {
+  background:transparent; border:1px solid var(--border-normal); border-radius:var(--radius-sm);
+  padding:8px 10px; font-size:1.2rem; cursor:pointer; color:var(--text-primary); transition:var(--transition);
+}
+.menu-btn:hover, .back-btn:hover { background:var(--bg-surface-hover); border-color:#3b82f6; color:#2563eb; }
+.header-title { font-size:1.1rem; font-weight:700; display:flex; align-items:center; gap:8px; }
+.header-title::before { content:'📊'; font-size:1.2rem; }
+.header-left { display:flex; align-items:center; gap:6px; }
+.header-btn {
+  background:transparent; border:1px solid var(--border-normal); border-radius:var(--radius-sm);
+  padding:8px 10px; font-size:1.1rem; cursor:pointer; color:var(--text-primary); transition:var(--transition);
+}
+.header-btn:hover { background:var(--bg-surface-hover); }
+.refresh-btn { animation:spin 2s linear infinite; }
+@keyframes spin { from{transform:rotate(0);} to{transform:rotate(360deg);} }
+
+/* ========== Sidebar ========== */
+.sidebar-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.35); backdrop-filter:blur(3px);
+  z-index:200; display:none; opacity:0; transition:opacity 0.25s;
+}
+.sidebar-overlay.show { display:block; opacity:1; }
+.sidebar {
+  position:fixed; top:0; right:-290px; width:280px; height:100vh;
+  background:var(--bg-surface); border-left:1px solid var(--border-light);
+  z-index:300; transition:right 0.3s ease; overflow-y:auto;
+  display:flex; flex-direction:column; box-shadow:0 0 30px rgba(0,0,0,0.2);
+}
+[dir="ltr"] .sidebar { right:auto; left:-290px; border-left:none; border-right:1px solid var(--border-light); }
+[dir="ltr"] .sidebar.open { left:0; }
+.sidebar.open { right:0; }
+.sidebar-header { padding:18px 16px; border-bottom:1px solid var(--border-light); display:flex; align-items:center; justify-content:space-between; }
+.sidebar-brand { font-size:1.1rem; font-weight:700; color:#2563eb; }
+.sidebar-close { background:transparent; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted); padding:4px; border-radius:8px; transition:var(--transition); }
+.sidebar-close:hover { background:var(--bg-surface-hover); color:var(--text-primary); }
+.sidebar-nav { padding:10px 0; flex:1; }
+.sidebar-item {
+  display:flex; align-items:center; gap:10px; padding:11px 16px; margin:3px 10px;
+  border-radius:var(--radius-md); text-decoration:none; color:var(--text-secondary);
+  font-size:0.9rem; font-weight:500; transition:var(--transition); border:1px solid transparent;
+}
+.sidebar-item:hover { background:#eff6ff; color:#2563eb; }
+[data-theme="dark"] .sidebar-item:hover { background:rgba(59,130,246,0.15); }
+.sidebar-item.active { background:#2563eb; color:#fff; border-color:#2563eb; }
+.sidebar-item .icon { font-size:1.1rem; width:22px; text-align:center; }
+.sidebar-divider { height:1px; background:var(--border-light); margin:10px 14px; }
+.sidebar-footer { padding:12px 14px 18px; border-top:1px solid var(--border-light); margin-top:auto; }
+.sidebar-logout {
+  display:flex; align-items:center; gap:10px; padding:11px 16px; border-radius:var(--radius-md);
+  text-decoration:none; color:#ef4444; font-size:0.9rem; font-weight:500; transition:var(--transition);
+}
+.sidebar-logout:hover { background:#fef2f2; }
+
+/* ========== Content ========== */
+.content { padding:18px; max-width:1200px; margin:0 auto; }
+
+/* ========== REPORT TABS - Modern Gradient Style ========== */
+.report-tabs {
+  display:flex; gap:8px; margin-bottom:24px; overflow-x:auto;
+  padding-bottom:4px; scrollbar-width:none; flex-wrap:wrap;
+}
+.report-tabs::-webkit-scrollbar { display:none; }
+.report-tabs button {
+  padding:10px 20px; border:1px solid var(--border-normal); border-radius:100px;
+  background:var(--bg-surface); color:var(--text-secondary); font-family:'Cairo',sans-serif;
+  font-size:0.85rem; font-weight:600; cursor:pointer; white-space:nowrap;
+  transition:var(--transition); position:relative; overflow:hidden;
+}
+.report-tabs button::before {
+  content:''; position:absolute; inset:0;
+  background:var(--grad-brand); opacity:0; transition:opacity 0.3s ease;
+  border-radius:100px;
+}
+.report-tabs button:hover { border-color:#3b82f6; color:#2563eb; }
+.report-tabs button:hover::before { opacity:0.1; }
+.report-tabs button.active {
+  background:var(--grad-brand); color:#fff; border-color:transparent;
+  box-shadow:0 4px 14px rgba(99,102,241,0.35);
+}
+.report-tabs button.active::before { opacity:0; }
+
+/* ========== Filter Row - Modern Style ========== */
+.filter-row {
+  display:flex; gap:10px; margin-bottom:24px; flex-wrap:wrap;
+  padding:14px; background:var(--bg-surface);
+  border:1px solid var(--border-light); border-radius:var(--radius-md);
+}
+.filter-row select, .filter-row input {
+  flex:1; min-width:120px; padding:10px 14px; border:1px solid var(--border-normal);
+  border-radius:var(--radius-sm); font-family:'Cairo',sans-serif;
+  font-size:0.85rem; background:var(--bg-surface-hover);
+  color:var(--text-primary); outline:none; transition:var(--transition);
+}
+.filter-row select:focus, .filter-row input:focus {
+  border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,0.15);
+}
+
+/* ========== SUMMARY CARDS - Modern Gradient Style ========== */
+.summary-grid {
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+  gap:16px; margin-bottom:24px;
+}
+.summary-card {
+  position:relative; overflow:hidden;
+  background:var(--bg-surface); border:1px solid var(--border-light);
+  border-radius:var(--radius-lg); padding:20px 18px;
+  text-align:center; box-shadow:var(--shadow-card); transition:var(--transition);
+  border-top:4px solid var(--grad-sales);
+}
+.summary-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-hover); }
+.summary-card.sales { border-top-color:var(--grad-sales); }
+.summary-card.collection { border-top-color:var(--grad-collection); }
+.summary-card.profit { border-top-color:var(--grad-profit); }
+.summary-card.overdue { border-top-color:var(--grad-overdue); }
+
+.summary-card .icon {
+  font-size:1.8rem; margin-bottom:10px;
+  display:flex; align-items:center; justify-content:center;
+}
+.summary-card.sales .icon { color:#10b981; }
+.summary-card.collection .icon { color:#3b82f6; }
+.summary-card.profit .icon { color:#8b5cf6; }
+.summary-card.overdue .icon { color:#f59e0b; }
+
+.summary-card .value {
+  font-size:1.4rem; font-weight:800; margin-bottom:4px;
+  background:linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.summary-card .label {
+  font-size:0.8rem; color:var(--text-secondary); font-weight:500;
+}
+.summary-card .trend {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:0.75rem; margin-top:8px; padding:4px 10px;
+  border-radius:20px; background:var(--bg-surface-hover);
+}
+.summary-card .trend.up { color:#10b981; }
+.summary-card .trend.down { color:#ef4444; }
+
+/* ========== CHART CONTAINER - Modern Style ========== */
+.chart-card {
+  background:var(--bg-surface); border:1px solid var(--border-light);
+  border-radius:var(--radius-lg); padding:22px; margin-bottom:20px;
+  box-shadow:var(--shadow-card); border-top:4px solid var(--grad-chart);
+}
+.chart-card h3 {
+  font-size:1.1rem; font-weight:700; margin-bottom:18px;
+  display:flex; align-items:center; gap:8px; color:var(--text-primary);
+}
+.chart-card h3::before {
+  content:''; width:4px; height:18px; border-radius:2px;
+  background:var(--grad-chart);
+}
+
+/* Bar Chart - Modern Gradient */
+.bar-chart {
+  display:flex; align-items:flex-end; gap:12px; height:180px;
+  padding:20px 10px 30px; position:relative;
+}
+.bar-chart::before {
+  content:''; position:absolute; left:0; right:0; bottom:30px;
+  height:1px; background:var(--border-light);
+}
+.bar {
+  flex:1; position:relative; min-height:5px;
+  background:var(--grad-chart); border-radius:8px 8px 4px 4px;
+  transition:height 0.5s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:0 4px 15px rgba(99,102,241,0.3);
+}
+.bar::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:40%;
+  background:linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
+  border-radius:8px 8px 0 0;
+}
+.bar:hover { filter:brightness(1.1); }
+.bar .value {
+  position:absolute; top:-28px; left:50%; transform:translateX(-50%);
+  font-size:0.75rem; font-weight:700; color:var(--text-primary);
+  background:var(--bg-surface); padding:3px 8px; border-radius:6px;
+  border:1px solid var(--border-light); white-space:nowrap;
+  box-shadow:var(--shadow-sm);
+}
+.bar .label {
+  position:absolute; bottom:-24px; left:50%; transform:translateX(-50%);
+  font-size:0.75rem; color:var(--text-secondary); white-space:nowrap;
+}
+
+/* ========== Export Buttons - Modern Style ========== */
+.export-section { margin-bottom:24px; }
+.export-section h4 {
+  font-size:0.95rem; font-weight:600; margin-bottom:12px;
+  color:var(--text-primary); display:flex; align-items:center; gap:6px;
+}
+.export-btns { display:flex; gap:10px; flex-wrap:wrap; }
+.export-btn {
+  flex:1; min-width:120px; padding:12px 16px;
+  border:1px solid var(--border-normal); border-radius:var(--radius-md);
+  background:var(--bg-surface); color:var(--text-primary);
+  font-family:'Cairo',sans-serif; font-size:0.85rem; font-weight:600;
+  cursor:pointer; transition:var(--transition);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.export-btn:hover {
+  border-color:#3b82f6; color:#2563eb; background:#eff6ff;
+  transform:translateY(-2px); box-shadow:var(--shadow-sm);
+}
+.export-btn.csv { border-left:3px solid #10b981; }
+.export-btn.pdf { border-left:3px solid #ef4444; }
+.export-btn.print { border-left:3px solid #3b82f6; }
+.export-btn.share { border-left:3px solid #8b5cf6; }
+
+/* ========== Report Table - Modern Style ========== */
+.report-table-container {
+  background:var(--bg-surface); border:1px solid var(--border-light);
+  border-radius:var(--radius-lg); overflow:hidden;
+  box-shadow:var(--shadow-card); margin-bottom:20px;
+}
+.report-table-container h4 {
+  padding:16px 20px; font-size:1rem; font-weight:600;
+  border-bottom:1px solid var(--border-light);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.table-scroll { overflow-x:auto; max-height:300px; }
+.report-table {
+  width:100%; border-collapse:collapse; font-size:0.85rem;
+}
+.report-table th {
+  text-align:right; padding:14px 16px; background:var(--bg-surface-hover);
+  font-weight:600; color:var(--text-secondary); border-bottom:2px solid var(--border-light);
+  position:sticky; top:0; z-index:10;
+}
+.report-table td {
+  padding:12px 16px; border-bottom:1px solid var(--border-light);
+}
+.report-table tr:hover { background:var(--bg-surface-hover); }
+.report-table .amount { font-weight:600; color:var(--text-primary); }
+.report-table .amount.positive { color:#10b981; }
+.report-table .amount.negative { color:#ef4444; }
+.report-table .status {
+  padding:4px 10px; border-radius:20px; font-size:0.75rem; font-weight:600;
+}
+.report-table .status.paid { background:#ecfdf5; color:#059669; }
+.report-table .status.pending { background:#fffbeb; color:#b45309; }
+.report-table .status.overdue { background:#fef2f2; color:#dc2626; }
+
+/* ========== GLOWING BOTTOM NAV ========== */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; background:var(--bg-surface);
+  border-top:1px solid var(--border-light); display:flex; z-index:100;
+  padding:10px 0 env(safe-area-inset-bottom, 10px); box-shadow:0 -4px 20px rgba(0,0,0,0.08);
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+  text-decoration:none; color:var(--text-muted); font-size:0.72rem; font-weight:500;
+  padding:8px 4px; transition:var(--transition); position:relative; border-radius:14px; margin:0 2px;
+}
+.nav-item::before {
+  content:''; position:absolute; top:-1px; left:50%; transform:translateX(-50%);
+  width:0; height:3px; background:linear-gradient(90deg, #3b82f6, #8b5cf6);
+  border-radius:0 0 6px 6px;
+  box-shadow:0 2px 10px rgba(59,130,246,0.7), 0 0 16px rgba(139,92,246,0.5);
+  opacity:0; transition:width 0.3s ease, opacity 0.3s ease;
+}
+.nav-item:hover::before, .nav-item.active::before { width:34px; opacity:1; }
+.nav-item:hover, .nav-item.active { color:#2563eb; }
+.nav-icon { font-size:1.3rem; padding:6px; border-radius:12px; transition:var(--transition); }
+.nav-item:hover .nav-icon, .nav-item.active .nav-icon {
+  background:rgba(37,99,235,0.1); box-shadow:0 0 12px rgba(37,99,235,0.4); transform:translateY(-2px);
+}
+[data-theme="dark"] .nav-item:hover .nav-icon,
+[data-theme="dark"] .nav-item.active .nav-icon {
+  background:rgba(59,130,246,0.25);
+  box-shadow:0 0 15px rgba(59,130,246,0.6), 0 0 25px rgba(139,92,246,0.3);
+}
+
+/* ========== Toast ========== */
+.toast {
+  position:fixed; top:85px; left:50%; transform:translateX(-50%) translateY(-100px);
+  background:var(--bg-surface); border:1px solid var(--border-normal); border-right:4px solid #059669;
+  color:var(--text-primary); padding:12px 18px; border-radius:var(--radius-md);
+  font-size:0.9rem; font-weight:500; z-index:999; transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:0 8px 25px rgba(0,0,0,0.15); display:flex; align-items:center; gap:8px;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.error { border-right-color:#ef4444; }
+.toast.warning { border-right-color:#f59e0b; }
+.toast.info { border-right-color:#0ea5e9; }
+
+/* ========== Responsive ========== */
+@media(min-width:768px) { .content{padding:22px 28px;} }
+@media(max-width:640px) {
+  .summary-grid { grid-template-columns:repeat(2,1fr); }
+  .filter-row { flex-direction:column; }
+  .filter-row select, .filter-row input { width:100%; }
+  .export-btns { flex-direction:column; }
+  .export-btn { width:100%; }
+  .header-title { font-size:1rem; }
+}
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline:2px solid #3b82f6; outline-offset:2px; border-radius:4px;
+}
+</style>
+</head>
+<body>
+
+<!-- Floating Particles -->
+<div class="particle"></div><div class="particle"></div>
+<div class="particle"></div><div class="particle"></div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"><span>📊</span><span id="toast-msg">تم تحميل التقارير</span></div>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-right">
+    <button class="menu-btn" onclick="toggleSidebar()" aria-label="القائمة">☰</button>
+    <h1 class="header-title">مركز التقارير</h1>
+  </div>
+  <div class="header-left">
+    <button class="header-btn" onclick="toggleTheme()" id="themeBtn" title="تبديل النمط">🌙</button>
+    <button class="header-btn refresh-btn" onclick="refreshReports()" title="تحديث" aria-label="تحديث البيانات">🔄</button>
+  </div>
+</header>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">🏢 عراق تكنو</div>
+    <button class="sidebar-close" onclick="toggleSidebar()" aria-label="إغلاق">✕</button>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="sidebar-item"><span class="icon">🏠</span>الرئيسية</a>
+    <a href="new-contract.html" class="sidebar-item"><span class="icon">📝</span>عقد جديد</a>
+    <a href="customers.html" class="sidebar-item"><span class="icon">👥</span>العملاء</a>
+    <a href="guarantors.html" class="sidebar-item"><span class="icon">🛡️</span>الكفلاء</a>
+    <a href="payments.html" class="sidebar-item"><span class="icon">💰</span>الدفعات</a>
+    <a href="collections.html" class="sidebar-item"><span class="icon">🚗</span>التحصيل</a>
+    <a href="overdues.html" class="sidebar-item"><span class="icon">⚠️</span>المتأخرات</a>
+    <a href="inventory.html" class="sidebar-item"><span class="icon">📦</span>المخزون</a>
+    <a href="reports.html" class="sidebar-item active"><span class="icon">📊</span>التقارير</a>
+    <div class="sidebar-divider"></div>
+    <a href="users.html" class="sidebar-item"><span class="icon">🔑</span>المستخدمون</a>
+    <a href="settings.html" class="sidebar-item"><span class="icon">⚙️</span>الإعدادات</a>
+    <a href="help.html" class="sidebar-item"><span class="icon">❓</span>الدعم</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="logout.html" class="sidebar-logout"><span class="icon">🚪</span>تسجيل الخروج</a>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="content">
+  
+  <!-- Report Tabs -->
+  <div class="report-tabs">
+    <button class="active" onclick="switchReport('sales')" data-report="sales">💰 المبيعات</button>
+    <button onclick="switchReport('collection')" data-report="collection">📥 التحصيل</button>
+    <button onclick="switchReport('overdue')" data-report="overdue">⚠️ المتأخرات</button>
+    <button onclick="switchReport('profit')" data-report="profit">📈 الأرباح</button>
+  </div>
+
+  <!-- Filter Row -->
+  <div class="filter-row">
+    <select id="branchFilter" onchange="applyFilters()">
+      <option value="all">🏢 كل الفروع</option>
+      <option value="karada">فرع الكرادة</option>
+      <option value="mansour">فرع المنصور</option>
+      <option value="adhamiya">فرع الأعظمية</option>
+    </select>
+    <select id="periodFilter" onchange="applyFilters()">
+      <option value="month">📅 هذا الشهر</option>
+      <option value="lastMonth">الشهر الماضي</option>
+      <option value="quarter">هذا الربع</option>
+      <option value="year">هذا العام</option>
+      <option value="custom">🔍 مخصص</option>
+    </select>
+    <select id="currencyFilter" onchange="applyFilters()">
+      <option value="IQD">💵 IQD - دينار عراقي</option>
+      <option value="USD">💲 USD - دولار أمريكي</option>
+    </select>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card sales">
+      <div class="icon">💰</div>
+      <div class="value" id="statSales">12,450,000</div>
+      <div class="label">إجمالي المبيعات</div>
+      <div class="trend up">📈 +15% عن الشهر الماضي</div>
+    </div>
+    <div class="summary-card collection">
+      <div class="icon">📥</div>
+      <div class="value" id="statCollection">8,200,000</div>
+      <div class="label">إجمالي التحصيل</div>
+      <div class="trend up">📈 +8% عن الشهر الماضي</div>
+    </div>
+    <div class="summary-card profit">
+      <div class="icon">📈</div>
+      <div class="value" id="statProfit">2,450,000</div>
+      <div class="label">صافي الأرباح</div>
+      <div class="trend up">📈 +22% عن الشهر الماضي</div>
+    </div>
+    <div class="summary-card overdue">
+      <div class="icon">⚠️</div>
+      <div class="value" id="statOverdue">1,800,000</div>
+      <div class="label">متأخرات التحصيل</div>
+      <div class="trend down">📉 -5% عن الشهر الماضي</div>
+    </div>
+  </div>
+
+  <!-- Chart Section -->
+  <div class="chart-card">
+    <h3>📊 أداء المبيعات - آخر 6 أشهر</h3>
+    <div class="bar-chart" id="salesChart">
+      <div class="bar" style="height:45%"><span class="value">4.5M</span><span class="label">يناير</span></div>
+      <div class="bar" style="height:65%"><span class="value">6.5M</span><span class="label">فبراير</span></div>
+      <div class="bar" style="height:55%"><span class="value">5.5M</span><span class="label">مارس</span></div>
+      <div class="bar" style="height:80%"><span class="value">8.0M</span><span class="label">أبريل</span></div>
+      <div class="bar" style="height:70%"><span class="value">7.0M</span><span class="label">مايو</span></div>
+      <div class="bar" style="height:95%"><span class="value">9.5M</span><span class="label">يونيو</span></div>
+    </div>
+  </div>
+
+  <!-- Export Section -->
+  <div class="export-section">
+    <h4>📤 تصدير التقرير</h4>
+    <div class="export-btns">
+      <button class="export-btn csv" onclick="exportReport('csv')">📄 تصدير CSV</button>
+      <button class="export-btn pdf" onclick="exportReport('pdf')">📑 تصدير PDF</button>
+      <button class="export-btn print" onclick="exportReport('print')">🖨 طباعة</button>
+      <button class="export-btn share" onclick="exportReport('share')">🔗 مشاركة</button>
+    </div>
+  </div>
+
+  <!-- Report Table -->
+  <div class="report-table-container">
+    <h4>
+      <span>📋 تفاصيل المعاملات</span>
+      <span style="font-size:0.85rem;font-weight:500;color:var(--text-muted);">عرض 1-10 من 156</span>
+    </h4>
+    <div class="table-scroll">
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>العميل</th>
+            <th>المنتج</th>
+            <th>المبلغ</th>
+            <th>الحالة</th>
+            <th>الفرع</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2026-06-15</td>
+            <td>أحمد محمد</td>
+            <td>iPhone 15 Pro</td>
+            <td class="amount positive">1,450,000 د.ع</td>
+            <td><span class="status paid">مدفوع ✓</span></td>
+            <td>الكرادة</td>
+          </tr>
+          <tr>
+            <td>2026-06-14</td>
+            <td>سارة علي</td>
+            <td>Samsung S24</td>
+            <td class="amount positive">1,200,000 د.ع</td>
+            <td><span class="status paid">مدفوع ✓</span></td>
+            <td>المنصور</td>
+          </tr>
+          <tr>
+            <td>2026-06-13</td>
+            <td>حسين كريم</td>
+            <td>Xiaomi 14</td>
+            <td class="amount negative">800,000 د.ع</td>
+            <td><span class="status overdue">متأخر ⚠️</span></td>
+            <td>الأعظمية</td>
+          </tr>
+          <tr>
+            <td>2026-06-12</td>
+            <td>نورة حسن</td>
+            <td>MacBook Air</td>
+            <td class="amount positive">2,100,000 د.ع</td>
+            <td><span class="status pending">معلق ⏳</span></td>
+            <td>الكرادة</td>
+          </tr>
+          <tr>
+            <td>2026-06-11</td>
+            <td>علي حسين</td>
+            <td>iPad Pro</td>
+            <td class="amount positive">950,000 د.ع</td>
+            <td><span class="status paid">مدفوع ✓</span></td>
+            <td>المنصور</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>الرئيسية</a>
+  <a href="customers.html" class="nav-item"><span class="nav-icon">👥</span>العملاء</a>
+  <a href="new-contract.html" class="nav-item"><span class="nav-icon">➕</span>عقد</a>
+  <a href="payments.html" class="nav-item"><span class="nav-icon">💰</span>الدفعات</a>
+  <a href="reports.html" class="nav-item active" aria-current="page"><span class="nav-icon">📊</span>التقارير</a>
+</nav>
+
+<script>
+// ========== Theme Toggle ==========
+function toggleTheme() {
+  const html = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const current = html.getAttribute('data-theme');
+  const next = current === 'light' ? 'dark' : 'light';
+  html.setAttribute('data-theme', next);
+  btn.textContent = next === 'light' ? '🌙' : '☀️';
+  localStorage.setItem('theme', next);
+  showToast(next === 'light' ? '🌞 النمط النهاري' : '🌙 النمط الليلي');
+}
+
+// ========== Sidebar Toggle ==========
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+  document.body.style.overflow = sb.classList.contains('open') ? 'hidden' : '';
+}
+
+// ========== Toast Notification ==========
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.className = `toast ${type}`;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ========== Report Tabs ==========
+function switchReport(reportType) {
+  // Update active tab
+  document.querySelectorAll('.report-tabs button').forEach(btn => btn.classList.remove('active'));
+  document.querySelector(`[data-report="${reportType}"]`).classList.add('active');
+  
+  // Update chart and data based on report type
+  const charts = {
+    sales: { title: '📊 أداء المبيعات', gradient: 'var(--grad-chart)', data: [45,65,55,80,70,95] },
+    collection: { title: '📥 أداء التحصيل', gradient: 'var(--grad-collection)', data: [35,55,48,72,65,88] },
+    overdue: { title: '⚠️ تطور المتأخرات', gradient: 'var(--grad-danger)', data: [25,20,18,22,15,12] },
+    profit: { title: '📈 نمو الأرباح', gradient: 'var(--grad-profit)', data: [15,28,22,35,30,42] }
+  };
+  
+  const config = charts[reportType];
+  document.querySelector('.chart-card h3').textContent = config.title;
+  
+  // Update chart bars with animation
+  const bars = document.querySelectorAll('.bar-chart .bar');
+  bars.forEach((bar, i) => {
+    bar.style.background = config.gradient;
+    setTimeout(() => {
+      bar.style.height = config.data[i] + '%';
+      bar.querySelector('.value').textContent = (config.data[i] * 0.1).toFixed(1) + 'M';
+    }, i * 100);
+  });
+  
+  // Update summary cards based on report
+  updateSummaryCards(reportType);
+  
+  showToast(`📊 عرض تقرير: ${reportType === 'sales' ? 'المبيعات' : reportType === 'collection' ? 'التحصيل' : reportType === 'overdue' ? 'المتأخرات' : 'الأرباح'}`);
+}
+
+function updateSummaryCards(reportType) {
+  const data = {
+    sales: { sales: '12,450,000', collection: '8,200,000', profit: '2,450,000', overdue: '1,800,000' },
+    collection: { sales: '10,200,000', collection: '9,100,000', profit: '2,100,000', overdue: '1,100,000' },
+    overdue: { sales: '8,500,000', collection: '6,800,000', profit: '1,700,000', overdue: '2,400,000' },
+    profit: { sales: '14,200,000', collection: '10,500,000', profit: '3,200,000', overdue: '1,200,000' }
+  };
+  
+  const d = data[reportType];
+  document.getElementById('statSales').textContent = d.sales;
+  document.getElementById('statCollection').textContent = d.collection;
+  document.getElementById('statProfit').textContent = d.profit;
+  document.getElementById('statOverdue').textContent = d.overdue;
+}
+
+// ========== Filter Functions ==========
+function applyFilters() {
+  const branch = document.getElementById('branchFilter').value;
+  const period = document.getElementById('periodFilter').value;
+  const currency = document.getElementById('currencyFilter').value;
+  
+  showToast(`🔍 تطبيق الفلاتر: ${branch === 'all' ? 'كل الفروع' : branch}, ${period}, ${currency}`, 'info');
+  
+  // In production: fetch filtered data from API
+  setTimeout(() => {
+    // Simulate data update with random variations
+    document.querySelectorAll('.summary-card .value').forEach(el => {
+      const base = parseInt(el.textContent.replace(/,/g,'')) || 1000000;
+      const variation = Math.floor(Math.random() * 200000) - 100000;
+      el.textContent = Math.max(0, base + variation).toLocaleString('ar-IQ');
+    });
+    showToast('✅ تم تحديث البيانات', 'success');
+  }, 800);
+}
+
+// ========== Chart Animation ==========
+function animateChart() {
+  const bars = document.querySelectorAll('.bar-chart .bar');
+  bars.forEach((bar, index) => {
+    const targetHeight = bar.style.height;
+    bar.style.height = '5%';
+    setTimeout(() => {
+      bar.style.height = targetHeight;
+    }, 300 + index * 100);
+  });
+}
+
+// ========== Export Functions ==========
+function exportReport(format) {
+  const reportType = document.querySelector('.report-tabs button.active').dataset.report;
+  const branch = document.getElementById('branchFilter').value;
+  const period = document.getElementById('periodFilter').value;
+  
+  showToast(`📤 جاري تصدير تقرير ${reportType} بصيغة ${format.toUpperCase()}...`, 'info');
+  
+  setTimeout(() => {
+    const messages = {
+      csv: '✅ تم تحميل ملف CSV',
+      pdf: '✅ تم تحميل ملف PDF',
+      print: '🖨 جاري فتح نافذة الطباعة...',
+      share: '✅ تم نسخ رابط المشاركة'
+    };
+    showToast(messages[format] || '✅ تم التصدير', 'success');
+    
+    if (format === 'share') {
+      navigator.clipboard?.writeText(`https://iraqtech.iq/reports/${reportType}?branch=${branch}&period=${period}`);
+    }
+  }, 1500);
+}
+
+// ========== Refresh Reports ==========
+function refreshReports() {
+  showToast('🔄 جاري تحديث البيانات...', 'info');
+  
+  // Simulate API call
+  setTimeout(() => {
+    // Animate chart
+    animateChart();
+    
+    // Update stats with slight randomization
+    document.querySelectorAll('.summary-card .value').forEach(el => {
+      const base = parseInt(el.textContent.replace(/,/g,'')) || 1000000;
+      const variation = Math.floor(Math.random() * 100000) - 50000;
+      el.textContent = Math.max(0, base + variation).toLocaleString('ar-IQ');
+    });
+    
+    showToast('✅ تم تحديث جميع التقارير', 'success');
+  }, 1200);
+}
+
+// ========== Initialize ==========
+(function init() {
+  // Load saved theme
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').textContent = saved === 'light' ? '🌙' : '☀️';
+  
+  // Animate chart on load
+  setTimeout(animateChart, 500);
+  
+  // Welcome toast
+  setTimeout(() => showToast('📊 مركز التقارير جاهز'), 600);
+  
+  // Keyboard support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.getElementById('sidebar')?.classList.contains('open')) {
+      toggleSidebar();
+    }
+  });
+  
+  // Close sidebar on backdrop click
+  document.getElementById('sidebarOverlay')?.addEventListener('click', toggleSidebar);
+  
+  // Auto-refresh every 5 minutes (mock)
+  setInterval(() => {
+    console.log('Auto-refreshing reports...');
+  }, 300000);
+})();
+</script>
+</body>
+</html>

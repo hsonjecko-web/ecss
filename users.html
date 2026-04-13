@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>عراق تكنو - إدارة المستخدمين</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ========== Design System ========== */
+:root {
+  --bg-page: #f8fafc; --bg-surface: #ffffff; --bg-surface-hover: #f1f5f9;
+  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #94a3b8;
+  --border-light: #e2e8f0; --border-normal: #cbd5e1;
+  
+  /* Role Gradients */
+  --grad-admin: linear-gradient(135deg, #3b82f6, #60a5fa);
+  --grad-manager: linear-gradient(135deg, #10b981, #34d399);
+  --grad-sales: linear-gradient(135deg, #f59e0b, #fbbf24);
+  --grad-collector: linear-gradient(135deg, #f97316, #fb923c);
+  --grad-accountant: linear-gradient(135deg, #8b5cf6, #a78bfa);
+  --grad-brand: linear-gradient(135deg, #6366f1, #8b5cf6, #3b82f6);
+  
+  /* Shadows & Radius */
+  --shadow-card: 0 10px 25px rgba(0,0,0,0.12);
+  --shadow-hover: 0 18px 40px rgba(0,0,0,0.18);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.06);
+  --radius-sm: 10px; --radius-md: 16px; --radius-lg: 20px; --radius-xl: 24px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg-page: #0b1120; --bg-surface: #111827; --bg-surface-hover: #1f2937;
+  --text-primary: #f8fafc; --text-secondary: #94a3b8; --text-muted: #64748b;
+  --border-light: #1e293b; --border-normal: #334155;
+  --shadow-card: 0 10px 25px rgba(0,0,0,0.4);
+  --shadow-hover: 0 18px 40px rgba(0,0,0,0.55);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* ========== Base ========== */
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Cairo',sans-serif; background:var(--bg-page); color:var(--text-primary);
+  line-height:1.5; min-height:100vh; padding-bottom:80px; transition:var(--transition);
+  position:relative; overflow-x:hidden;
+}
+
+/* Animated Background */
+body::before {
+  content:''; position:fixed; inset:0;
+  background:radial-gradient(ellipse at 20% 80%, rgba(99,102,241,0.08) 0%, transparent 50%),
+            radial-gradient(ellipse at 80% 20%, rgba(59,130,246,0.08) 0%, transparent 50%);
+  pointer-events:none; z-index:-1; animation:pulse 10s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.7;} }
+
+/* Floating User Particles */
+.particle {
+  position:fixed; width:4px; height:4px; border-radius:50%;
+  background:rgba(99,102,241,0.4); animation:float 6s ease-in-out infinite;
+  pointer-events:none; z-index:-1;
+}
+.particle:nth-child(1){top:20%;left:10%;animation-delay:0s;}
+.particle:nth-child(2){top:60%;left:85%;animation-delay:1s;background:rgba(59,130,246,0.4);}
+.particle:nth-child(3){top:80%;left:25%;animation-delay:2s;}
+.particle:nth-child(4){top:15%;left:70%;animation-delay:3s;background:rgba(139,92,246,0.4);}
+@keyframes float { 0%,100%{transform:translateY(0) scale(1);opacity:0.4;} 50%{transform:translateY(-20px) scale(1.3);opacity:0.7;} }
+
+/* ========== Header ========== */
+.header {
+  position:sticky; top:0; z-index:100; background:var(--bg-surface);
+  border-bottom:1px solid var(--border-light); padding:14px 18px;
+  display:flex; align-items:center; justify-content:space-between; box-shadow:var(--shadow-sm);
+}
+.header-right { display:flex; align-items:center; gap:10px; }
+.menu-btn, .back-btn {
+  background:transparent; border:1px solid var(--border-normal); border-radius:var(--radius-sm);
+  padding:8px 10px; font-size:1.2rem; cursor:pointer; color:var(--text-primary); transition:var(--transition);
+}
+.menu-btn:hover, .back-btn:hover { background:var(--bg-surface-hover); border-color:#3b82f6; color:#2563eb; }
+.header-title { font-size:1.1rem; font-weight:700; display:flex; align-items:center; gap:8px; }
+.header-title::before { content:'👥'; font-size:1.2rem; }
+.header-left { display:flex; align-items:center; gap:6px; }
+.header-btn {
+  background:transparent; border:1px solid var(--border-normal); border-radius:var(--radius-sm);
+  padding:8px 10px; font-size:1.1rem; cursor:pointer; color:var(--text-primary); transition:var(--transition);
+}
+.header-btn:hover { background:var(--bg-surface-hover); }
+
+/* ========== Sidebar ========== */
+.sidebar-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.35); backdrop-filter:blur(3px);
+  z-index:200; display:none; opacity:0; transition:opacity 0.25s;
+}
+.sidebar-overlay.show { display:block; opacity:1; }
+.sidebar {
+  position:fixed; top:0; right:-290px; width:280px; height:100vh;
+  background:var(--bg-surface); border-left:1px solid var(--border-light);
+  z-index:300; transition:right 0.3s ease; overflow-y:auto;
+  display:flex; flex-direction:column; box-shadow:0 0 30px rgba(0,0,0,0.2);
+}
+[dir="ltr"] .sidebar { right:auto; left:-290px; border-left:none; border-right:1px solid var(--border-light); }
+[dir="ltr"] .sidebar.open { left:0; }
+.sidebar.open { right:0; }
+.sidebar-header { padding:18px 16px; border-bottom:1px solid var(--border-light); display:flex; align-items:center; justify-content:space-between; }
+.sidebar-brand { font-size:1.1rem; font-weight:700; color:#2563eb; }
+.sidebar-close { background:transparent; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted); padding:4px; border-radius:8px; transition:var(--transition); }
+.sidebar-close:hover { background:var(--bg-surface-hover); color:var(--text-primary); }
+.sidebar-nav { padding:10px 0; flex:1; }
+.sidebar-item {
+  display:flex; align-items:center; gap:10px; padding:11px 16px; margin:3px 10px;
+  border-radius:var(--radius-md); text-decoration:none; color:var(--text-secondary);
+  font-size:0.9rem; font-weight:500; transition:var(--transition); border:1px solid transparent;
+}
+.sidebar-item:hover { background:#eff6ff; color:#2563eb; }
+[data-theme="dark"] .sidebar-item:hover { background:rgba(59,130,246,0.15); }
+.sidebar-item.active { background:#2563eb; color:#fff; border-color:#2563eb; }
+.sidebar-item .icon { font-size:1.1rem; width:22px; text-align:center; }
+.sidebar-divider { height:1px; background:var(--border-light); margin:10px 14px; }
+.sidebar-footer { padding:12px 14px 18px; border-top:1px solid var(--border-light); margin-top:auto; }
+.sidebar-logout {
+  display:flex; align-items:center; gap:10px; padding:11px 16px; border-radius:var(--radius-md);
+  text-decoration:none; color:#ef4444; font-size:0.9rem; font-weight:500; transition:var(--transition);
+}
+.sidebar-logout:hover { background:#fef2f2; }
+
+/* ========== Content ========== */
+.content { padding:18px; max-width:900px; margin:0 auto; }
+
+/* Search & Filter Bar */
+.filter-bar {
+  display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;
+  padding:12px; background:var(--bg-surface);
+  border:1px solid var(--border-light); border-radius:var(--radius-md);
+}
+.filter-bar input, .filter-bar select {
+  flex:1; min-width:120px; padding:10px 14px; border:1px solid var(--border-normal);
+  border-radius:var(--radius-sm); font-family:'Cairo',sans-serif;
+  font-size:0.85rem; background:var(--bg-surface-hover);
+  color:var(--text-primary); outline:none; transition:var(--transition);
+}
+.filter-bar input:focus, .filter-bar select:focus {
+  border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,0.15);
+}
+
+/* ========== USER CARDS - Modern Gradient Style ========== */
+.user-list { display:flex; flex-direction:column; gap:14px; }
+
+.user-card {
+  position:relative; overflow:hidden;
+  background:var(--bg-surface); border:1px solid var(--border-light);
+  border-radius:var(--radius-lg); padding:18px;
+  box-shadow:var(--shadow-card); transition:var(--transition);
+  display:flex; align-items:center; gap:16px;
+  border-left:4px solid var(--grad-admin);
+}
+.user-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-hover); }
+.user-card:active { transform:scale(0.99); }
+.user-card.manager { border-left-color:var(--grad-manager); }
+.user-card.sales { border-left-color:var(--grad-sales); }
+.user-card.collector { border-left-color:var(--grad-collector); }
+.user-card.accountant { border-left-color:var(--grad-accountant); }
+
+.user-avatar {
+  width:52px; height:52px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.3rem; font-weight:700; color:#fff; flex-shrink:0;
+  box-shadow:0 4px 14px rgba(0,0,0,0.2);
+  background:var(--grad-admin);
+}
+.user-card.manager .user-avatar { background:var(--grad-manager); }
+.user-card.sales .user-avatar { background:var(--grad-sales); color:#1f2937; }
+.user-card.collector .user-avatar { background:var(--grad-collector); }
+.user-card.accountant .user-avatar { background:var(--grad-accountant); }
+
+.user-info { flex:1; min-width:0; }
+.user-name {
+  font-size:1.05rem; font-weight:700; color:var(--text-primary);
+  margin-bottom:4px; display:flex; align-items:center; gap:6px;
+}
+.user-name::before { content:'👤'; font-size:1rem; }
+.user-role { margin-bottom:4px; }
+.user-phone {
+  font-size:0.82rem; color:var(--text-secondary);
+  display:flex; align-items:center; gap:4px;
+}
+
+/* Role Badge - Modern Style */
+.role-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:5px 12px; border-radius:100px;
+  font-size:0.75rem; font-weight:600;
+}
+.role-badge.admin { background:#eff6ff; color:#2563eb; border:1px solid rgba(37,99,235,0.3); }
+.role-badge.manager { background:#ecfdf5; color:#059669; border:1px solid rgba(16,185,129,0.3); }
+.role-badge.sales { background:#fffbeb; color:#b45309; border:1px solid rgba(245,158,11,0.3); }
+.role-badge.collector { background:#fff7ed; color:#c2410c; border:1px solid rgba(249,115,22,0.3); }
+.role-badge.accountant { background:#f5f3ff; color:#7c3aed; border:1px solid rgba(139,92,246,0.3); }
+
+/* User Actions */
+.user-actions { display:flex; gap:8px; flex-shrink:0; }
+.user-actions button {
+  width:36px; height:36px; border:none; border-radius:var(--radius-sm);
+  background:var(--bg-surface-hover); color:var(--text-primary);
+  font-size:1rem; cursor:pointer; transition:var(--transition);
+  display:flex; align-items:center; justify-content:center;
+}
+.user-actions button:hover {
+  background:#eff6ff; color:#2563eb; transform:translateY(-2px);
+  box-shadow:0 4px 12px rgba(59,130,246,0.2);
+}
+.user-actions .btn-delete {
+  background:#fef2f2; color:#dc2626;
+}
+.user-actions .btn-delete:hover {
+  background:#fee2e2; color:#ef4444;
+  box-shadow:0 4px 12px rgba(239,68,68,0.2);
+}
+
+/* ========== FAB Button ========== */
+.fab {
+  position:fixed; bottom:90px; left:20px; width:56px; height:56px;
+  border-radius:50%; background:var(--grad-brand); color:#fff;
+  border:none; font-size:1.8rem; cursor:pointer;
+  box-shadow:0 8px 25px rgba(99,102,241,0.4); z-index:90;
+  transition:var(--transition); display:flex; align-items:center; justify-content:center;
+}
+.fab:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 12px 35px rgba(99,102,241,0.55); }
+.fab:active { transform:scale(0.95); }
+
+/* ========== MODAL - Modern Style ========== */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.45);
+  backdrop-filter:blur(4px); z-index:500; display:none;
+  align-items:center; justify-content:center; padding:20px;
+}
+.modal-overlay.show { display:flex; animation:fadeIn 0.2s ease; }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+.modal {
+  background:var(--bg-surface); border-radius:var(--radius-xl);
+  padding:24px; width:100%; max-width:480px; max-height:90vh; overflow-y:auto;
+  box-shadow:0 20px 50px rgba(0,0,0,0.3); animation:scaleIn 0.3s ease;
+}
+@keyframes scaleIn { from{transform:scale(0.95);opacity:0;} to{transform:scale(1);opacity:1;} }
+
+.modal h3 {
+  font-size:1.2rem; font-weight:700; margin-bottom:20px; text-align:center;
+  color:var(--text-primary); display:flex; align-items:center; justify-content:center; gap:8px;
+}
+
+.modal .form-group { margin-bottom:16px; text-align:right; }
+.modal .form-group label {
+  display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;
+  color:var(--text-secondary);
+}
+.modal .form-group input, .modal .form-group select {
+  width:100%; padding:12px 14px; border:1px solid var(--border-normal);
+  border-radius:var(--radius-md); font-family:'Cairo',sans-serif; font-size:0.95rem;
+  background:var(--bg-surface-hover); color:var(--text-primary); outline:none;
+  transition:var(--transition);
+}
+.modal .form-group input:focus, .modal .form-group select:focus {
+  border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,0.15);
+  background:var(--bg-surface);
+}
+
+.modal .btn-save {
+  width:100%; padding:14px; background:var(--grad-brand); color:#fff;
+  border:none; border-radius:var(--radius-md); font-family:'Cairo',sans-serif;
+  font-size:0.95rem; font-weight:700; cursor:pointer; margin-top:12px;
+  transition:var(--transition); box-shadow:0 6px 18px rgba(99,102,241,0.35);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.modal .btn-save:hover { filter:brightness(1.05); box-shadow:0 8px 24px rgba(99,102,241,0.5); }
+.modal .btn-close {
+  width:100%; padding:12px; background:var(--bg-surface-hover); color:var(--text-primary);
+  border:1px solid var(--border-normal); border-radius:var(--radius-md);
+  font-family:'Cairo',sans-serif; font-size:0.9rem; font-weight:600;
+  cursor:pointer; margin-top:10px; transition:var(--transition);
+}
+.modal .btn-close:hover { background:var(--border-light); }
+
+/* ========== GLOWING BOTTOM NAV ========== */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; background:var(--bg-surface);
+  border-top:1px solid var(--border-light); display:flex; z-index:100;
+  padding:10px 0 env(safe-area-inset-bottom, 10px); box-shadow:0 -4px 20px rgba(0,0,0,0.08);
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+  text-decoration:none; color:var(--text-muted); font-size:0.72rem; font-weight:500;
+  padding:8px 4px; transition:var(--transition); position:relative; border-radius:14px; margin:0 2px;
+}
+.nav-item::before {
+  content:''; position:absolute; top:-1px; left:50%; transform:translateX(-50%);
+  width:0; height:3px; background:linear-gradient(90deg, #3b82f6, #8b5cf6);
+  border-radius:0 0 6px 6px;
+  box-shadow:0 2px 10px rgba(59,130,246,0.7), 0 0 16px rgba(139,92,246,0.5);
+  opacity:0; transition:width 0.3s ease, opacity 0.3s ease;
+}
+.nav-item:hover::before, .nav-item.active::before { width:34px; opacity:1; }
+.nav-item:hover, .nav-item.active { color:#2563eb; }
+.nav-icon { font-size:1.3rem; padding:6px; border-radius:12px; transition:var(--transition); }
+.nav-item:hover .nav-icon, .nav-item.active .nav-icon {
+  background:rgba(37,99,235,0.1); box-shadow:0 0 12px rgba(37,99,235,0.4); transform:translateY(-2px);
+}
+[data-theme="dark"] .nav-item:hover .nav-icon,
+[data-theme="dark"] .nav-item.active .nav-icon {
+  background:rgba(59,130,246,0.25);
+  box-shadow:0 0 15px rgba(59,130,246,0.6), 0 0 25px rgba(139,92,246,0.3);
+}
+
+/* ========== Toast ========== */
+.toast {
+  position:fixed; top:85px; left:50%; transform:translateX(-50%) translateY(-100px);
+  background:var(--bg-surface); border:1px solid var(--border-normal); border-right:4px solid #059669;
+  color:var(--text-primary); padding:12px 18px; border-radius:var(--radius-md);
+  font-size:0.9rem; font-weight:500; z-index:999; transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:0 8px 25px rgba(0,0,0,0.15); display:flex; align-items:center; gap:8px;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.error { border-right-color:#ef4444; }
+.toast.warning { border-right-color:#f59e0b; }
+.toast.info { border-right-color:#0ea5e9; }
+
+/* ========== Responsive ========== */
+@media(min-width:768px) { .content{padding:22px 28px;} }
+@media(max-width:640px) {
+  .filter-bar { flex-direction:column; }
+  .filter-bar input, .filter-bar select { width:100%; }
+  .user-card { flex-wrap:wrap; }
+  .user-actions { width:100%; justify-content:flex-end; margin-top:12px; }
+  .header-title { font-size:1rem; }
+}
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline:2px solid #3b82f6; outline-offset:2px; border-radius:4px;
+}
+</style>
+</head>
+<body>
+
+<!-- Floating Particles -->
+<div class="particle"></div><div class="particle"></div>
+<div class="particle"></div><div class="particle"></div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"><span>✓</span><span id="toast-msg">تم تحميل قائمة المستخدمين</span></div>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-right">
+    <button class="menu-btn" onclick="toggleSidebar()" aria-label="القائمة">☰</button>
+    <h1 class="header-title">إدارة المستخدمين</h1>
+  </div>
+  <div class="header-left">
+    <button class="header-btn" onclick="toggleTheme()" id="themeBtn" title="تبديل النمط">🌙</button>
+    <button class="header-btn" onclick="loadUsers()" title="تحديث" aria-label="تحديث البيانات">🔄</button>
+  </div>
+</header>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">🏢 عراق تكنو</div>
+    <button class="sidebar-close" onclick="toggleSidebar()" aria-label="إغلاق">✕</button>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="sidebar-item"><span class="icon">🏠</span>الرئيسية</a>
+    <a href="new-contract.html" class="sidebar-item"><span class="icon">📝</span>عقد جديد</a>
+    <a href="customers.html" class="sidebar-item"><span class="icon">👥</span>العملاء</a>
+    <a href="guarantors.html" class="sidebar-item"><span class="icon">🛡️</span>الكفلاء</a>
+    <a href="payments.html" class="sidebar-item"><span class="icon">💰</span>الدفعات</a>
+    <a href="collections.html" class="sidebar-item"><span class="icon">🚗</span>التحصيل</a>
+    <a href="overdues.html" class="sidebar-item"><span class="icon">⚠️</span>المتأخرات</a>
+    <a href="inventory.html" class="sidebar-item"><span class="icon">📦</span>المخزون</a>
+    <a href="reports.html" class="sidebar-item"><span class="icon">📊</span>التقارير</a>
+    <div class="sidebar-divider"></div>
+    <a href="users.html" class="sidebar-item active"><span class="icon">🔑</span>المستخدمون</a>
+    <a href="settings.html" class="sidebar-item"><span class="icon">⚙️</span>الإعدادات</a>
+    <a href="help.html" class="sidebar-item"><span class="icon">❓</span>الدعم</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="logout.html" class="sidebar-logout"><span class="icon">🚪</span>تسجيل الخروج</a>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="content">
+  
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <input type="text" id="searchInput" placeholder="بحث بالاسم أو الهاتف..." oninput="filterUsers()" aria-label="بحث">
+    <select id="roleFilter" onchange="filterUsers()">
+      <option value="all">👥 كل الصلاحيات</option>
+      <option value="admin">🔷 مدير نظام</option>
+      <option value="manager">🟢 مدير فرع</option>
+      <option value="sales">🟡 مبيعات/كاشير</option>
+      <option value="collector">🟠 محصل ميداني</option>
+      <option value="accountant">🟣 محاسب</option>
+    </select>
+  </div>
+
+  <!-- User List -->
+  <div class="user-list" id="userList">
+    
+    <!-- Super Admin -->
+    <div class="user-card admin" data-role="admin" data-name="محمد أحمد" data-phone="07501112222">
+      <div class="user-avatar">م</div>
+      <div class="user-info">
+        <div class="user-name">محمد أحمد</div>
+        <div class="user-role"><span class="role-badge admin">🔷 Super Admin</span></div>
+        <div class="user-phone">📞 0750 111 2222</div>
+      </div>
+      <div class="user-actions">
+        <button onclick="editUser('محمد أحمد')" title="تعديل">✏️</button>
+      </div>
+    </div>
+
+    <!-- Manager -->
+    <div class="user-card manager" data-role="manager" data-name="علي حسين" data-phone="07703334444">
+      <div class="user-avatar">ع</div>
+      <div class="user-info">
+        <div class="user-name">علي حسين</div>
+        <div class="user-role"><span class="role-badge manager">🟢 Manager</span></div>
+        <div class="user-phone">📞 0770 333 4444</div>
+      </div>
+      <div class="user-actions">
+        <button onclick="editUser('علي حسين')" title="تعديل">✏️</button>
+        <button onclick="resetPassword('علي حسين')" title="إعادة تعيين كلمة المرور">🔑</button>
+      </div>
+    </div>
+
+    <!-- Sales -->
+    <div class="user-card sales" data-role="sales" data-name="فاطمة حسن" data-phone="07805556666">
+      <div class="user-avatar">ف</div>
+      <div class="user-info">
+        <div class="user-name">فاطمة حسن</div>
+        <div class="user-role"><span class="role-badge sales">🟡 Sales/Cashier</span></div>
+        <div class="user-phone">📞 0780 555 6666</div>
+      </div>
+      <div class="user-actions">
+        <button onclick="editUser('فاطمة حسن')" title="تعديل">✏️</button>
+        <button onclick="resetPassword('فاطمة حسن')" title="إعادة تعيين كلمة المرور">🔑</button>
+      </div>
+    </div>
+
+    <!-- Collector -->
+    <div class="user-card collector" data-role="collector" data-name="كريم عبدالله" data-phone="07507778888">
+      <div class="user-avatar">ك</div>
+      <div class="user-info">
+        <div class="user-name">كريم عبدالله</div>
+        <div class="user-role"><span class="role-badge collector">🟠 Collector</span></div>
+        <div class="user-phone">📞 0750 777 8888</div>
+      </div>
+      <div class="user-actions">
+        <button onclick="editUser('كريم عبدالله')" title="تعديل">✏️</button>
+        <button onclick="resetPassword('كريم عبدالله')" title="إعادة تعيين كلمة المرور">🔑</button>
+      </div>
+    </div>
+
+    <!-- Accountant -->
+    <div class="user-card accountant" data-role="accountant" data-name="نور محمد" data-phone="07709990000">
+      <div class="user-avatar">ن</div>
+      <div class="user-info">
+        <div class="user-name">نور محمد</div>
+        <div class="user-role"><span class="role-badge accountant">🟣 Accountant</span></div>
+        <div class="user-phone">📞 0770 999 0000</div>
+      </div>
+      <div class="user-actions">
+        <button onclick="editUser('نور محمد')" title="تعديل">✏️</button>
+        <button onclick="resetPassword('نور محمد')" title="إعادة تعيين كلمة المرور">🔑</button>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- FAB: Add User -->
+<button class="fab" onclick="openAddModal()" aria-label="إضافة مستخدم جديد">+</button>
+
+<!-- Add/Edit User Modal -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <h3 id="modalTitle">➕ إضافة مستخدم جديد</h3>
+    <form id="userForm" onsubmit="saveUser(event)">
+      <div class="form-group">
+        <label for="userName">الاسم الكامل *</label>
+        <input type="text" id="userName" required placeholder="أدخل الاسم الكامل">
+      </div>
+      <div class="form-group">
+        <label for="userPhone">رقم الهاتف *</label>
+        <input type="tel" id="userPhone" required placeholder="07XX XXX XXXX">
+      </div>
+      <div class="form-group">
+        <label for="userEmail">البريد الإلكتروني</label>
+        <input type="email" id="userEmail" placeholder="user@example.com">
+      </div>
+      <div class="form-group">
+        <label for="userRole">الصلاحية *</label>
+        <select id="userRole" required>
+          <option value="">اختر الصلاحية...</option>
+          <option value="admin">🔷 مدير نظام (Super Admin)</option>
+          <option value="manager">🟢 مدير فرع (Manager)</option>
+          <option value="sales">🟡 مبيعات/كاشير (Sales)</option>
+          <option value="collector">🟠 محصل ميداني (Collector)</option>
+          <option value="accountant">🟣 محاسب (Accountant)</option>
+        </select>
+      </div>
+      <div class="form-group" id="passwordGroup">
+        <label for="userPassword">كلمة المرور *</label>
+        <input type="password" id="userPassword" placeholder="••••••••" minlength="6">
+      </div>
+      <button type="submit" class="btn-save">💾 حفظ المستخدم</button>
+      <button type="button" class="btn-close" onclick="closeModal()">إلغاء</button>
+    </form>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>الرئيسية</a>
+  <a href="customers.html" class="nav-item"><span class="nav-icon">👥</span>العملاء</a>
+  <a href="new-contract.html" class="nav-item"><span class="nav-icon">➕</span>عقد</a>
+  <a href="payments.html" class="nav-item"><span class="nav-icon">💰</span>الدفعات</a>
+  <a href="users.html" class="nav-item active" aria-current="page"><span class="nav-icon">🔑</span>المستخدمون</a>
+</nav>
+
+<script>
+// ========== State Management ==========
+let editingUserId = null;
+let usersData = [];
+
+// ========== Theme Toggle ==========
+function toggleTheme() {
+  const html = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const current = html.getAttribute('data-theme');
+  const next = current === 'light' ? 'dark' : 'light';
+  html.setAttribute('data-theme', next);
+  btn.textContent = next === 'light' ? '🌙' : '☀️';
+  localStorage.setItem('theme', next);
+  showToast(next === 'light' ? '🌞 النمط النهاري' : '🌙 النمط الليلي');
+}
+
+// ========== Sidebar Toggle ==========
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+  document.body.style.overflow = sb.classList.contains('open') ? 'hidden' : '';
+}
+
+// ========== Toast Notification ==========
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.className = `toast ${type}`;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ========== Filter Users ==========
+function filterUsers() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const role = document.getElementById('roleFilter').value;
+  const cards = document.querySelectorAll('.user-card');
+  
+  cards.forEach(card => {
+    const name = card.dataset.name?.toLowerCase() || '';
+    const phone = card.dataset.phone?.toLowerCase() || '';
+    const cardRole = card.dataset.role;
+    
+    const matchesSearch = name.includes(search) || phone.includes(search);
+    const matchesRole = role === 'all' || cardRole === role;
+    
+    card.style.display = (matchesSearch && matchesRole) ? 'flex' : 'none';
+  });
+  
+  const visible = document.querySelectorAll('.user-card[style="display: flex;"]').length;
+  showToast(`🔍 عرض ${visible} مستخدم`);
+}
+
+// ========== Modal Functions ==========
+function openAddModal() {
+  editingUserId = null;
+  document.getElementById('modalTitle').textContent = '➕ إضافة مستخدم جديد';
+  document.getElementById('userForm').reset();
+  document.getElementById('passwordGroup').style.display = 'block';
+  document.getElementById('userModal').classList.add('show');
+}
+
+function editUser(userName) {
+  editingUserId = userName;
+  document.getElementById('modalTitle').textContent = '✏️ تعديل المستخدم';
+  document.getElementById('userName').value = userName;
+  document.getElementById('passwordGroup').style.display = 'none';
+  document.getElementById('userModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('userModal').classList.remove('show');
+  editingUserId = null;
+}
+
+// ========== Save User ==========
+function saveUser(e) {
+  e.preventDefault();
+  
+  const name = document.getElementById('userName').value.trim();
+  const phone = document.getElementById('userPhone').value.trim();
+  const email = document.getElementById('userEmail').value.trim();
+  const role = document.getElementById('userRole').value;
+  const password = document.getElementById('userPassword').value;
+  
+  if (!name || !phone || !role) {
+    showToast('❌ يرجى ملء الحقول المطلوبة', 'error');
+    return;
+  }
+  
+  if (editingUserId) {
+    // Update existing user (mock)
+    showToast(`✅ تم تعديل بيانات ${name}`);
+  } else {
+    if (!password || password.length < 6) {
+      showToast('❌ كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error');
+      return;
+    }
+    // Add new user (mock)
+    showToast(`✅ تم إضافة المستخدم ${name}`);
+  }
+  
+  closeModal();
+  // In production: update localStorage or API
+}
+
+// ========== Reset Password ==========
+function resetPassword(userName) {
+  if (confirm(`إعادة تعيين كلمة المرور لـ ${userName}؟\n\nسيتم إرسال كلمة مرور جديدة إلى هاتفه.`)) {
+    showToast(`🔑 جاري إرسال كلمة مرور جديدة لـ ${userName}...`, 'info');
+    setTimeout(() => showToast('✅ تم إرسال كلمة المرور الجديدة', 'success'), 1500);
+  }
+}
+
+// ========== Load Users ==========
+function loadUsers() {
+  showToast('🔄 جاري تحديث القائمة...', 'info');
+  setTimeout(() => {
+    showToast('✅ تم تحديث قائمة المستخدمين', 'success');
+  }, 800);
+}
+
+// ========== Initialize ==========
+(function init() {
+  // Load saved theme
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').textContent = saved === 'light' ? '🌙' : '☀️';
+  
+  // Welcome toast
+  setTimeout(() => showToast('👥 جاهز لإدارة المستخدمين'), 600);
+  
+  // Keyboard support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeModal();
+      if (document.getElementById('sidebar')?.classList.contains('open')) toggleSidebar();
+    }
+  });
+  
+  // Close modal on backdrop click
+  document.getElementById('userModal')?.addEventListener('click', e => {
+    if (e.target.id === 'userModal') closeModal();
+  });
+  
+  // Close sidebar on backdrop click
+  document.getElementById('sidebarOverlay')?.addEventListener('click', toggleSidebar);
+})();
+</script>
+</body>
+</html>

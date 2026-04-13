@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>عراق تكنو - إدارة العملاء</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ========== Design System ========== */
+:root {
+  --bg-page: #f8fafc; --bg-surface: #ffffff; --bg-surface-hover: #f1f5f9;
+  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #94a3b8;
+  --border-light: #e2e8f0; --border-normal: #cbd5e1;
+  
+  /* Card Gradients */
+  --grad-green: linear-gradient(135deg, #10b981, #047857);
+  --grad-amber: linear-gradient(135deg, #f59e0b, #b45309);
+  --grad-blue: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+  --grad-purple: linear-gradient(135deg, #8b5cf6, #5b21b6);
+  --grad-pink: linear-gradient(135deg, #ec4899, #9d174d);
+  --grad-red: linear-gradient(135deg, #ef4444, #b91c1c);
+  --grad-cyan: linear-gradient(135deg, #06b6d4, #0891b2);
+  
+  --shadow-card: 0 10px 25px rgba(0,0,0,0.12);
+  --shadow-hover: 0 18px 40px rgba(0,0,0,0.18);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.06);
+  --radius-sm: 10px; --radius-md: 16px; --radius-lg: 20px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg-page: #0b1120; --bg-surface: #111827; --bg-surface-hover: #1f2937;
+  --text-primary: #f8fafc; --text-secondary: #94a3b8; --text-muted: #64748b;
+  --border-light: #1e293b; --border-normal: #334155;
+  --shadow-card: 0 10px 25px rgba(0,0,0,0.4);
+  --shadow-hover: 0 18px 40px rgba(0,0,0,0.55);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* ========== Base ========== */
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Cairo',sans-serif; background:var(--bg-page); color:var(--text-primary);
+  line-height:1.5; min-height:100vh; padding-bottom:80px; transition:var(--transition);
+}
+
+/* ========== Header ========== */
+.header {
+  position:sticky; top:0; z-index:100; background:var(--bg-surface);
+  border-bottom:1px solid var(--border-light); padding:14px 18px;
+  display:flex; align-items:center; justify-content:space-between; box-shadow:var(--shadow-sm);
+}
+.header-right { display:flex; align-items:center; gap:10px; }
+.menu-btn {
+  background:transparent; border:1px solid var(--border-normal); border-radius:var(--radius-sm);
+  padding:8px 10px; font-size:1.2rem; cursor:pointer; color:var(--text-primary); transition:var(--transition);
+}
+.menu-btn:hover { background:var(--bg-surface-hover); border-color:#3b82f6; color:#2563eb; }
+.header-title { font-size:1.1rem; font-weight:700; }
+.header-left { display:flex; align-items:center; gap:6px; }
+.header-btn {
+  background:transparent; border:1px solid var(--border-normal); border-radius:var(--radius-sm);
+  padding:8px 10px; font-size:1.1rem; cursor:pointer; color:var(--text-primary); transition:var(--transition);
+}
+.header-btn:hover { background:var(--bg-surface-hover); }
+.user-avatar {
+  width:34px; height:34px; border-radius:50%;
+  background:linear-gradient(135deg, #3b82f6, #1d4ed8);
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:0.85rem; font-weight:600;
+  border:2px solid var(--bg-surface); box-shadow:var(--shadow-sm);
+}
+
+/* ========== Sidebar ========== */
+.sidebar-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.35); backdrop-filter:blur(3px);
+  z-index:200; display:none; opacity:0; transition:opacity 0.25s;
+}
+.sidebar-overlay.show { display:block; opacity:1; }
+.sidebar {
+  position:fixed; top:0; right:-290px; width:280px; height:100vh;
+  background:var(--bg-surface); border-left:1px solid var(--border-light);
+  z-index:300; transition:right 0.3s ease; overflow-y:auto;
+  display:flex; flex-direction:column; box-shadow:0 0 30px rgba(0,0,0,0.2);
+}
+[dir="ltr"] .sidebar { right:auto; left:-290px; border-left:none; border-right:1px solid var(--border-light); }
+[dir="ltr"] .sidebar.open { left:0; }
+.sidebar.open { right:0; }
+.sidebar-header { padding:18px 16px; border-bottom:1px solid var(--border-light); display:flex; align-items:center; justify-content:space-between; }
+.sidebar-brand { font-size:1.1rem; font-weight:700; color:#2563eb; }
+.sidebar-close { background:transparent; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted); padding:4px; border-radius:8px; transition:var(--transition); }
+.sidebar-close:hover { background:var(--bg-surface-hover); color:var(--text-primary); }
+.sidebar-nav { padding:10px 0; flex:1; }
+.sidebar-item {
+  display:flex; align-items:center; gap:10px; padding:11px 16px; margin:3px 10px;
+  border-radius:var(--radius-md); text-decoration:none; color:var(--text-secondary);
+  font-size:0.9rem; font-weight:500; transition:var(--transition); border:1px solid transparent;
+}
+.sidebar-item:hover { background:#eff6ff; color:#2563eb; }
+[data-theme="dark"] .sidebar-item:hover { background:rgba(59,130,246,0.15); }
+.sidebar-item.active { background:#2563eb; color:#fff; border-color:#2563eb; }
+.sidebar-item .icon { font-size:1.1rem; width:22px; text-align:center; }
+.sidebar-divider { height:1px; background:var(--border-light); margin:10px 14px; }
+.sidebar-footer { padding:12px 14px 18px; border-top:1px solid var(--border-light); margin-top:auto; }
+.sidebar-logout {
+  display:flex; align-items:center; gap:10px; padding:11px 16px; border-radius:var(--radius-md);
+  text-decoration:none; color:#ef4444; font-size:0.9rem; font-weight:500; transition:var(--transition);
+}
+.sidebar-logout:hover { background:#fef2f2; }
+
+/* ========== Content ========== */
+.content { padding:18px; max-width:1200px; margin:0 auto; }
+
+/* Search Box - Modern Style */
+.search-box { position:relative; margin-bottom:20px; }
+.search-box input {
+  width:100%; padding:14px 16px 14px 46px; border:1px solid var(--border-normal);
+  border-radius:var(--radius-md); font-family:'Cairo',sans-serif; font-size:0.9rem;
+  background:var(--bg-surface); color:var(--text-primary); outline:none;
+  transition:var(--transition); box-shadow:var(--shadow-sm);
+}
+.search-box input:focus {
+  border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,0.15);
+}
+.search-box .search-icon {
+  position:absolute; left:16px; top:50%; transform:translateY(-50%);
+  font-size:1.1rem; color:var(--text-muted); pointer-events:none;
+}
+
+/* ========== CUSTOMER CARDS - Modern Gradient Style ========== */
+.customer-card {
+  position:relative; overflow:hidden;
+  background:var(--bg-surface); border:1px solid var(--border-light);
+  border-radius:var(--radius-lg); padding:18px; margin-bottom:14px;
+  box-shadow:var(--shadow-card); transition:var(--transition);
+  cursor:pointer; border-left:4px solid transparent;
+}
+.customer-card:hover {
+  transform:translateY(-4px); box-shadow:var(--shadow-hover);
+  border-left-color:#3b82f6;
+}
+.customer-card:active { transform:scale(0.99); }
+
+.cust-header { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.cust-avatar {
+  width:48px; height:48px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.2rem; font-weight:700; color:#fff; flex-shrink:0;
+  box-shadow:0 4px 14px rgba(0,0,0,0.2);
+}
+.cust-info { flex:1; min-width:0; }
+.cust-name { font-size:1.05rem; font-weight:700; color:var(--text-primary); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cust-phone { font-size:0.82rem; color:var(--text-secondary); display:flex; align-items:center; gap:4px; }
+.cust-badge {
+  font-size:0.72rem; font-weight:600; padding:4px 10px; border-radius:20px;
+  background:var(--bg-surface-hover); color:var(--text-secondary);
+}
+.cust-badge.new { background:#eff6ff; color:#2563eb; }
+.cust-badge.old { background:#ecfdf5; color:#059669; }
+.cust-badge.employee { background:#fef3c7; color:#b45309; }
+
+.cust-stats {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+  margin-bottom:14px; padding:12px; background:var(--bg-surface-hover);
+  border-radius:var(--radius-md); border:1px solid var(--border-light);
+}
+.cust-stat { text-align:center; padding:6px 4px; }
+.cust-stat .label { font-size:0.72rem; color:var(--text-muted); font-weight:500; }
+.cust-stat .value { font-size:0.92rem; font-weight:700; color:var(--text-primary); margin-top:3px; }
+.cust-stat .value.red { color:#dc2626; }
+.cust-stat .value.green { color:#10b981; }
+
+.cust-actions { display:flex; gap:8px; }
+.cust-actions button {
+  flex:1; padding:10px 12px; border:1px solid var(--border-normal);
+  border-radius:var(--radius-sm); background:var(--bg-surface);
+  color:var(--text-primary); font-family:'Cairo',sans-serif;
+  font-size:0.8rem; font-weight:600; cursor:pointer;
+  transition:var(--transition); display:flex; align-items:center; justify-content:center; gap:4px;
+}
+.cust-actions button:hover {
+  border-color:#3b82f6; color:#2563eb; background:#eff6ff;
+}
+.cust-actions .btn-pay {
+  background:var(--grad-green); color:#fff; border:none;
+  box-shadow:0 4px 12px rgba(16,185,129,0.3);
+}
+.cust-actions .btn-pay:hover { filter:brightness(1.05); box-shadow:0 6px 18px rgba(16,185,129,0.45); }
+
+/* ========== FAB Button ========== */
+.fab {
+  position:fixed; bottom:90px; left:20px; width:56px; height:56px;
+  border-radius:50%; background:var(--grad-blue); color:#fff;
+  border:none; font-size:1.8rem; cursor:pointer;
+  box-shadow:0 8px 25px rgba(14,165,233,0.4); z-index:90;
+  transition:var(--transition); display:flex; align-items:center; justify-content:center;
+}
+.fab:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 12px 35px rgba(14,165,233,0.55); }
+.fab:active { transform:scale(0.95); }
+
+/* ========== MODALS - Modern Style ========== */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.45);
+  backdrop-filter:blur(4px); z-index:500; display:none;
+  align-items:flex-end; justify-content:center;
+}
+.modal-overlay.show { display:flex; animation:fadeIn 0.2s ease; }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+.modal {
+  background:var(--bg-surface); border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+  padding:22px; width:100%; max-width:440px; max-height:88vh; overflow-y:auto;
+  box-shadow:0 -10px 40px rgba(0,0,0,0.25); animation:slideUp 0.3s ease;
+}
+@keyframes slideUp { from{transform:translateY(100%);} to{transform:translateY(0);} }
+
+.modal h3 { font-size:1.15rem; font-weight:700; margin-bottom:18px; color:var(--text-primary); }
+.modal .form-group { margin-bottom:14px; text-align:right; }
+.modal .form-group label { display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px; color:var(--text-secondary); }
+.modal .form-group input, .modal .form-group select {
+  width:100%; padding:12px 14px; border:1px solid var(--border-normal);
+  border-radius:var(--radius-sm); font-family:'Cairo',sans-serif; font-size:0.9rem;
+  background:var(--bg-surface-hover); color:var(--text-primary); outline:none;
+  transition:var(--transition);
+}
+.modal .form-group input:focus, .modal .form-group select:focus {
+  border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,0.15);
+}
+.modal .btn-save {
+  width:100%; padding:14px; background:var(--grad-green); color:#fff;
+  border:none; border-radius:var(--radius-md); font-family:'Cairo',sans-serif;
+  font-size:0.95rem; font-weight:700; cursor:pointer; margin-top:12px;
+  transition:var(--transition); box-shadow:0 6px 18px rgba(16,185,129,0.35);
+}
+.modal .btn-save:hover { filter:brightness(1.05); box-shadow:0 8px 24px rgba(16,185,129,0.5); }
+.modal .btn-close {
+  width:100%; padding:12px; background:var(--bg-surface-hover); color:var(--text-primary);
+  border:1px solid var(--border-normal); border-radius:var(--radius-md);
+  font-family:'Cairo',sans-serif; font-size:0.9rem; font-weight:600;
+  cursor:pointer; margin-top:10px; transition:var(--transition);
+}
+.modal .btn-close:hover { background:var(--border-light); }
+
+.modal-tabs { display:flex; gap:0; margin-bottom:16px; background:var(--bg-surface-hover); border-radius:var(--radius-sm); padding:4px; }
+.modal-tabs button {
+  flex:1; padding:10px; border:none; background:transparent;
+  font-family:'Cairo',sans-serif; font-size:0.85rem; font-weight:600;
+  cursor:pointer; border-radius:var(--radius-sm); color:var(--text-secondary);
+  transition:var(--transition);
+}
+.modal-tabs button.active { background:var(--bg-surface); color:#2563eb; box-shadow:var(--shadow-sm); }
+.tab-content { display:none; }
+.tab-content.active { display:block; animation:fadeIn 0.2s ease; }
+
+/* Payment/Contract Items in Modal */
+.payment-item, .contract-item {
+  padding:12px 14px; background:var(--bg-surface-hover);
+  border-radius:var(--radius-sm); margin-bottom:10px; border:1px solid var(--border-light);
+}
+.payment-item div:first-child, .contract-item div:first-child {
+  font-weight:600; color:var(--text-primary); margin-bottom:4px;
+}
+.payment-item div:last-child, .contract-item div:last-child {
+  font-size:0.82rem; color:var(--text-muted);
+}
+
+/* ========== GLOWING BOTTOM NAV ========== */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; background:var(--bg-surface);
+  border-top:1px solid var(--border-light); display:flex; z-index:100;
+  padding:10px 0 env(safe-area-inset-bottom, 10px); box-shadow:0 -4px 20px rgba(0,0,0,0.08);
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+  text-decoration:none; color:var(--text-muted); font-size:0.72rem; font-weight:500;
+  padding:8px 4px; transition:var(--transition); position:relative; border-radius:14px; margin:0 2px;
+}
+.nav-item::before {
+  content:''; position:absolute; top:-1px; left:50%; transform:translateX(-50%);
+  width:0; height:3px; background:linear-gradient(90deg, #3b82f6, #8b5cf6);
+  border-radius:0 0 6px 6px;
+  box-shadow:0 2px 10px rgba(59,130,246,0.7), 0 0 16px rgba(139,92,246,0.5);
+  opacity:0; transition:width 0.3s ease, opacity 0.3s ease;
+}
+.nav-item:hover::before, .nav-item.active::before { width:34px; opacity:1; }
+.nav-item:hover, .nav-item.active { color:#2563eb; }
+.nav-icon { font-size:1.3rem; padding:6px; border-radius:12px; transition:var(--transition); }
+.nav-item:hover .nav-icon, .nav-item.active .nav-icon {
+  background:rgba(37,99,235,0.1); box-shadow:0 0 12px rgba(37,99,235,0.4); transform:translateY(-2px);
+}
+[data-theme="dark"] .nav-item:hover .nav-icon,
+[data-theme="dark"] .nav-item.active .nav-icon {
+  background:rgba(59,130,246,0.25);
+  box-shadow:0 0 15px rgba(59,130,246,0.6), 0 0 25px rgba(139,92,246,0.3);
+}
+
+/* ========== Toast ========== */
+.toast {
+  position:fixed; top:85px; left:50%; transform:translateX(-50%) translateY(-100px);
+  background:var(--bg-surface); border:1px solid var(--border-normal); border-right:4px solid #059669;
+  color:var(--text-primary); padding:12px 18px; border-radius:var(--radius-md);
+  font-size:0.9rem; font-weight:500; z-index:999; transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:0 8px 25px rgba(0,0,0,0.15); display:flex; align-items:center; gap:8px;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* ========== Responsive ========== */
+@media(min-width:768px) { .content{padding:22px 28px;} }
+@media(max-width:480px) {
+  .cust-stats { grid-template-columns:1fr; }
+  .cust-actions { flex-direction:column; }
+  .cust-actions button { width:100%; }
+  .header-title { font-size:1rem; }
+}
+button:focus-visible, a:focus-visible, input:focus-visible { outline:2px solid #3b82f6; outline-offset:2px; border-radius:4px; }
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<!-- <div class="toast" id="toast"><span>✓</span><span id="toast-msg">تم تحميل قائمة العملاء</span></div> -->
+
+<!-- Header -->
+<header class="header">
+  <div class="header-right">
+    <button class="menu-btn" onclick="toggleSidebar()" aria-label="القائمة">☰</button>
+    <h1 class="header-title">إدارة العملاء</h1>
+  </div>
+  <div class="header-left">
+    <button class="header-btn" onclick="toggleTheme()" id="themeBtn" title="تبديل النمط">🌙</button>
+    <button class="header-btn" aria-label="تحديث" onclick="loadCustomers()">🔄</button>
+  </div>
+</header>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">🏢 عراق تكنو</div>
+    <button class="sidebar-close" onclick="toggleSidebar()" aria-label="إغلاق">✕</button>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="sidebar-item"><span class="icon">🏠</span>الرئيسية</a>
+    <a href="new-contract.html" class="sidebar-item"><span class="icon">📝</span>عقد جديد</a>
+    <a href="customers.html" class="sidebar-item active"><span class="icon">👥</span>العملاء</a>
+    <a href="guarantors.html" class="sidebar-item"><span class="icon">🛡️</span>الكفلاء</a>
+    <a href="payments.html" class="sidebar-item"><span class="icon">💰</span>الدفعات</a>
+    <a href="collections.html" class="sidebar-item"><span class="icon">🚗</span>التحصيل</a>
+    <a href="overdues.html" class="sidebar-item"><span class="icon">⚠️</span>المتأخرات</a>
+    <a href="inventory.html" class="sidebar-item"><span class="icon">📦</span>المخزون</a>
+    <a href="reports.html" class="sidebar-item"><span class="icon">📊</span>التقارير</a>
+    <div class="sidebar-divider"></div>
+    <a href="users.html" class="sidebar-item"><span class="icon">🔑</span>المستخدمون</a>
+    <a href="settings.html" class="sidebar-item"><span class="icon">⚙️</span>الإعدادات</a>
+    <a href="help.html" class="sidebar-item"><span class="icon">❓</span>الدعم</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="logout.html" class="sidebar-logout"><span class="icon">🚪</span>تسجيل الخروج</a>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="content">
+  
+  <!-- Search Box -->
+  <div class="search-box">
+    <input type="text" placeholder="بحث بالاسم أو الهاتف..." id="searchInput" oninput="filterCustomers(this.value)" aria-label="بحث">
+    <span class="search-icon">🔍</span>
+  </div>
+
+  <!-- Customers List -->
+  <div id="customersList"></div>
+
+</main>
+
+<!-- FAB: Add Customer -->
+<button class="fab" onclick="openAddModal()" aria-label="إضافة عميل جديد">+</button>
+
+<!-- Add Customer Modal -->
+<div class="modal-overlay" id="addCustomerModal">
+  <div class="modal">
+    <h3>➕ إضافة عميل جديد</h3>
+    <div class="form-group">
+      <label for="newCustName">الاسم الكامل *</label>
+      <input type="text" id="newCustName" placeholder="أدخل الاسم الكامل">
+    </div>
+    <div class="form-group">
+      <label for="newCustPhone">رقم الهاتف *</label>
+      <input type="tel" id="newCustPhone" placeholder="07xx xxx xxxx">
+    </div>
+    <div class="form-group">
+      <label for="newCustAddress">العنوان</label>
+      <input type="text" id="newCustAddress" placeholder="المنطقة / الشارع">
+    </div>
+    <div class="form-group">
+      <label for="newCustType">نوع العميل</label>
+      <select id="newCustType">
+        <option value="new">✨ عميل جديد</option>
+        <option value="old">👤 عميل قديم</option>
+        <option value="employee">💼 موظف</option>
+      </select>
+    </div>
+    <button class="btn-save" onclick="saveNewCustomer()">💾 حفظ العميل</button>
+    <button class="btn-close" onclick="closeAddModal()">إغلاق</button>
+  </div>
+</div>
+
+<!-- Customer Detail Modal -->
+<div class="modal-overlay" id="customerDetailModal">
+  <div class="modal">
+    <h3>📁 تفاصيل العميل</h3>
+    <div style="margin-bottom:16px;padding:12px;background:var(--bg-surface-hover);border-radius:var(--radius-md);">
+      <div><strong>الاسم:</strong> <span id="detailName"></span></div>
+      <div style="margin-top:6px"><strong>الهاتف:</strong> <span id="detailPhone"></span></div>
+      <div style="margin-top:6px"><strong>النوع:</strong> <span id="detailType"></span></div>
+    </div>
+    
+    <div class="modal-tabs">
+      <button class="active" onclick="switchDetailTab('contracts')">📄 العقود</button>
+      <button onclick="switchDetailTab('payments')">💳 الدفعات</button>
+    </div>
+    
+    <div id="contractsTab" class="tab-content active"></div>
+    <div id="paymentsTab" class="tab-content"></div>
+    
+    <div class="cust-actions" style="margin-top:16px">
+      <button class="btn-pay" onclick="confirmPayment(currentCustomer)">💰 دفعة جديدة</button>
+      <button onclick="sendWhatsAppReport()">📱 تقرير واتساب</button>
+    </div>
+    <button class="btn-close" onclick="closeDetailModal()">إغلاق</button>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>الرئيسية</a>
+  <a href="customers.html" class="nav-item active" aria-current="page"><span class="nav-icon">👥</span>العملاء</a>
+  <a href="new-contract.html" class="nav-item"><span class="nav-icon">➕</span>عقد</a>
+  <a href="payments.html" class="nav-item"><span class="nav-icon">💰</span>الدفعات</a>
+  <a href="reports.html" class="nav-item"><span class="nav-icon">📊</span>التقارير</a>
+</nav>
+
+<script>
+let currentCustomer = '';
+
+// ========== Filter Customers ==========
+function filterCustomers(q) {
+  const cards = document.querySelectorAll('.customer-card');
+  cards.forEach(c => {
+    const name = c.getAttribute('data-name') || c.querySelector('.cust-name')?.textContent || '';
+    c.style.display = name.toLowerCase().includes(q.toLowerCase()) ? 'block' : 'none';
+  });
+}
+
+// ========== Modals ==========
+function openAddModal() {
+  document.getElementById('addCustomerModal').classList.add('show');
+  document.getElementById('newCustName').focus();
+}
+function closeAddModal() {
+  document.getElementById('addCustomerModal').classList.remove('show');
+  document.querySelectorAll('#addCustomerModal input').forEach(i => i.value = '');
+}
+function openDetailModal() { document.getElementById('customerDetailModal').classList.add('show'); }
+function closeDetailModal() { document.getElementById('customerDetailModal').classList.remove('show'); }
+
+// ========== Save New Customer ==========
+function saveNewCustomer() {
+  const name = document.getElementById('newCustName').value.trim();
+  const phone = document.getElementById('newCustPhone').value.trim();
+  const address = document.getElementById('newCustAddress').value.trim();
+  const type = document.getElementById('newCustType').value;
+
+  if (!name || !phone) { showToast('❌ يجب إدخال الاسم ورقم الهاتف'); return; }
+
+  let customers = JSON.parse(localStorage.getItem('customers') || '[]');
+  if (customers.find(c => c.fullName === name)) { showToast('❌ عميل موجود بهذا الاسم'); return; }
+
+  const newCust = {
+    id: Date.now().toString(),
+    fullName: name, phone, address, type,
+    createdAt: new Date().toISOString()
+  };
+  customers.unshift(newCust);
+  localStorage.setItem('customers', JSON.stringify(customers));
+
+  closeAddModal(); loadCustomers(); showToast('✅ تم إضافة العميل بنجاح');
+}
+
+// ========== Load & Render Customers ==========
+function loadCustomers() {
+  let customers = JSON.parse(localStorage.getItem('customers') || '[]');
+  
+  if (customers.length === 0) {
+    // Mock data for demo
+    customers = [
+      {id:'1', fullName:'أحمد محمد', phone:'0750 123 4567', address:'الكاظمية', type:'old'},
+      {id:'2', fullName:'سارة علي', phone:'0770 987 6543', address:'الحرية', type:'new'},
+      {id:'3', fullName:'حسين كريم', phone:'0780 555 1234', address:'المنصور', type:'old'},
+      {id:'4', fullName:'نورة حسن', phone:'0790 444 8899', address:'الجادرية', type:'employee'}
+    ];
+    localStorage.setItem('customers', JSON.stringify(customers));
+  }
+
+  const list = document.getElementById('customersList');
+  list.innerHTML = '';
+  
+  customers.forEach(customer => {
+    const card = document.createElement('div');
+    card.className = 'customer-card';
+    card.setAttribute('data-name', customer.fullName);
+    card.onclick = () => openCustomerDetail(customer.fullName);
+    
+    const avatarColor = getAvatarColor(customer.fullName.charCodeAt(0));
+    const stats = getCustomerStats(customer.fullName);
+    const badgeClass = customer.type === 'new' ? 'new' : customer.type === 'employee' ? 'employee' : 'old';
+    const badgeText = customer.type === 'new' ? 'جديد' : customer.type === 'employee' ? 'موظف' : 'قديم';
+    
+    card.innerHTML = `
+      <div class="cust-header">
+        <div class="cust-avatar" style="background:${avatarColor}">${customer.fullName.charAt(0)}</div>
+        <div class="cust-info">
+          <div class="cust-name">${customer.fullName}</div>
+          <div class="cust-phone">📞 ${customer.phone}</div>
+        </div>
+        <span class="cust-badge ${badgeClass}">${badgeText}</span>
+      </div>
+      <div class="cust-stats">
+        <div class="cust-stat"><div class="label">إجمالي القرض</div><div class="value">${stats.total.toLocaleString('ar-IQ')}</div></div>
+        <div class="cust-stat"><div class="label">المتبقي</div><div class="value">${stats.remaining.toLocaleString('ar-IQ')}</div></div>
+        <div class="cust-stat"><div class="label">التأخر</div><div class="value ${stats.overdue ? 'red' : 'green'}">${stats.overdue || 'لا يوجد'}</div></div>
+      </div>
+      <div class="cust-actions">
+        <button onclick="event.stopPropagation(); openContractsTab('${customer.fullName}')">📄 عقود</button>
+        <button onclick="event.stopPropagation(); openPaymentsTab('${customer.fullName}')">💳 دفعات</button>
+        <button class="btn-pay" onclick="event.stopPropagation(); confirmPayment('${customer.fullName}')">💰 دفعة</button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+// ========== Helper Functions ==========
+function getAvatarColor(code) {
+  const colors = [
+    'linear-gradient(135deg,#3b82f6,#60a5fa)',
+    'linear-gradient(135deg,#10b981,#059669)',
+    'linear-gradient(135deg,#f59e0b,#d97706)',
+    'linear-gradient(135deg,#8b5cf6,#7c3aed)',
+    'linear-gradient(135deg,#ec4899,#db2777)'
+  ];
+  return colors[code % colors.length];
+}
+
+function getCustomerStats(name) {
+  const contracts = JSON.parse(localStorage.getItem('contracts') || '[]');
+  const payments = JSON.parse(localStorage.getItem('payments') || '[]');
+  const customerContracts = contracts.filter(c => c.customer === name);
+  const customerPayments = payments.filter(p => p.customer === name);
+  
+  const totalContracts = customerContracts.reduce((sum, c) => 
+    sum + parseFloat((c.salePrice || '0').toString().replace(/,/g, '')), 0);
+  const totalPaid = customerPayments.filter(p => p.status === 'paid')
+    .reduce((sum, p) => sum + parseFloat((p.amount || '0').toString().replace(/,/g, '')), 0);
+  
+  const remaining = Math.max(0, totalContracts - totalPaid);
+  const overdue = remaining > 0 ? remaining.toLocaleString('ar-IQ') : null;
+  
+  return { total: totalContracts, remaining, overdue };
+}
+
+// ========== Customer Detail ==========
+function openCustomerDetail(name) {
+  currentCustomer = name;
+  const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+  const customer = customers.find(c => c.fullName === name);
+  if (!customer) return;
+  
+  document.getElementById('detailName').textContent = customer.fullName;
+  document.getElementById('detailPhone').textContent = customer.phone;
+  document.getElementById('detailType').textContent = 
+    customer.type === 'employee' ? 'موظف' : customer.type === 'new' ? 'جديد' : 'قديم';
+  
+  loadContractsTab(name);
+  openDetailModal();
+}
+
+function switchDetailTab(tab) {
+  document.querySelectorAll('.modal-tabs button').forEach(btn => btn.classList.remove('active'));
+  document.querySelector(`[onclick="switchDetailTab('${tab}')"]`).classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById(tab + 'Tab').classList.add('active');
+  
+  if (tab === 'contracts') loadContractsTab(currentCustomer);
+  else if (tab === 'payments') loadPaymentsTab(currentCustomer);
+}
+
+function loadContractsTab(name) {
+  const contracts = JSON.parse(localStorage.getItem('contracts') || '[]');
+  const customerContracts = contracts.filter(c => c.customer === name);
+  
+  if (!customerContracts.length) {
+    document.getElementById('contractsTab').innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px">لا توجد عقود لهذا العميل</p>';
+    return;
+  }
+  
+  let html = '';
+  customerContracts.forEach(c => {
+    html += `<div class="contract-item">
+      <div>📦 ${c.product || 'منتج'}</div>
+      <div>💰 السعر: ${c.salePrice || '0'} | 📅 القسط: ${c.term || '-'} شهر</div>
+    </div>`;
+  });
+  document.getElementById('contractsTab').innerHTML = html;
+}
+
+function loadPaymentsTab(name) {
+  const payments = JSON.parse(localStorage.getItem('payments') || '[]');
+  const customerPayments = payments.filter(p => p.customer === name);
+  
+  if (!customerPayments.length) {
+    document.getElementById('paymentsTab').innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px">لا توجد دفعات مسجلة</p>';
+    return;
+  }
+  
+  let html = '';
+  customerPayments.forEach(p => {
+    const statusText = p.status === 'paid' ? '✅ مدفوع' : p.status === 'pending' ? '⏳ معلق' : '❌ ملغي';
+    html += `<div class="payment-item">
+      <div>📅 ${p.date || '-'} | 💳 ${p.method || 'نقدي'}</div>
+      <div>💰 ${p.amount || '0'} - ${statusText}</div>
+    </div>`;
+  });
+  document.getElementById('paymentsTab').innerHTML = html;
+}
+
+function confirmPayment(name) {
+  const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+  const phone = customers.find(c => c.fullName === name)?.phone || '';
+  window.location.href = `payments.html?customer=${encodeURIComponent(name)}&phone=${encodeURIComponent(phone)}`;
+}
+
+function sendWhatsAppReport() {
+  const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+  const customer = customers.find(c => c.fullName === currentCustomer);
+  if (!customer) return;
+  
+  const contracts = JSON.parse(localStorage.getItem('contracts') || '[]').filter(c => c.customer === currentCustomer);
+  const payments = JSON.parse(localStorage.getItem('payments') || '[]').filter(p => p.customer === currentCustomer);
+  const stats = getCustomerStats(currentCustomer);
+  
+  const report = `📊 *تقرير عميل: ${customer.fullName}*
+📞 الهاتف: ${customer.phone}
+🏷️ النوع: ${customer.type === 'employee' ? 'موظف' : customer.type === 'new' ? 'جديد' : 'قديم'}
+
+💰 إجمالي العقود: ${stats.total.toLocaleString('ar-IQ')} د.ع
+📉 المتبقي: ${stats.remaining.toLocaleString('ar-IQ')} د.ع
+⚠️ التأخر: ${stats.overdue || 'لا يوجد'}
+
+📄 العقود:
+${contracts.map(c => `• ${c.product || 'منتج'}: ${c.salePrice || '0'} د.ع`).join('\n') || 'لا توجد عقود'}
+
+💳 آخر الدفعات:
+${payments.slice(0,3).map(p => `• ${p.amount || '0'} د.ع - ${p.date || '-'} (${p.status})`).join('\n') || 'لا توجد دفعات'}
+
+---
+نظام عراق تكنو`;
+  
+  const encoded = encodeURIComponent(report);
+  window.open(`https://wa.me/${customer.phone.replace(/[^0-9]/g, '')}?text=${encoded}`, '_blank');
+}
+
+// ========== UI Functions ==========
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+  document.body.style.overflow = sb.classList.contains('open') ? 'hidden' : '';
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const current = html.getAttribute('data-theme');
+  const next = current === 'light' ? 'dark' : 'light';
+  html.setAttribute('data-theme', next);
+  btn.textContent = next === 'light' ? '🌙' : '☀️';
+  localStorage.setItem('theme', next);
+  showToast(next === 'light' ? 'تم تفعيل النمط النهاري' : 'تم تفعيل النمط الليلي');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ========== Initialize ==========
+(function init() {
+  // Load saved theme
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').textContent = saved === 'light' ? '🌙' : '☀️';
+  
+  // Load customers
+  loadCustomers();
+  
+  // Welcome toast
+  setTimeout(() => showToast('👥 جاهز لإدارة العملاء'), 500);
+  
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) {
+        overlay.classList.remove('show');
+      }
+    });
+  });
+  
+  // Close sidebar on Escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
+      if (document.getElementById('sidebar').classList.contains('open')) toggleSidebar();
+    }
+  });
+})();
+</script>
+</body>
+</html>
